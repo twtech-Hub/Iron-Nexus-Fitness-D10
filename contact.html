@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uplink | IRON-NEXUS Comms</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0B0C10',
+                            panel: '#1F2833',
+                            cyan: '#66FCF1',
+                            teal: '#45A29E',
+                            orange: '#FF4500',
+                            gray: '#C5C6C7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(102, 252, 241, 0.5), 0 0 20px rgba(102, 252, 241, 0.3)',
+                        'neon-orange': '0 0 10px rgba(255, 69, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.3)',
+                    },
+                    animation: {
+                        'scanline': 'scanline 6s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0B0C10; color: #C5C6C7; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: #0B0C10; }
+        ::-webkit-scrollbar-thumb { background: #45A29E; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+        /* Cyberpunk Clip Paths */
+        .clip-angled { clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
+        .clip-btn { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .clip-nav { clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
+
+        /* Glitch Effect */
+        .glitch-text:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1; text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-10deg); }
+            40% { transform: skew(10deg); }
+            60% { transform: skew(-5deg); }
+            80% { transform: skew(5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; pointer-events: none; z-index: 50; opacity: 0.4;
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            border: 2px solid #bFFF00; border-radius: 0; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        #custom-cursor.hovering { width: 40px; height: 40px; background-color: #66FCF1; border-radius: 50%; }
+
+        /* Form Inputs */
+        .cyber-input {
+            background: rgba(31, 40, 51, 0.6); border: 1px solid #45A29E; color: #66FCF1;
+            padding: 1rem; width: 100%; outline: none; transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-input:focus { border-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.3); background: rgba(31, 40, 51, 0.9); }
+
+        /* Hub Switcher */
+        .hub-btn { opacity: 0.4; transition: all 0.3s; border-bottom: 2px solid transparent; }
+        .hub-btn.active { opacity: 1; color: #66FCF1; border-color: #66FCF1; text-shadow: 0 0 10px rgba(102,252,241,0.5); }
+        .hub-panel { display: none; opacity: 0; animation: fadeUp 0.4s ease forwards; }
+        .hub-panel.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Accordion */
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .accordion-content.open { max-height: 300px; }
+    </style>
+</head>
+<body class="font-body selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <div class="scanlines"></div>
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-nexus-bg z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="font-heading text-4xl text-nexus-cyan font-bold mb-4 glitch-text tracking-widest">IRON-NEXUS</div>
+        <div class="w-64 h-1 bg-nexus-panel mt-4 overflow-hidden relative">
+            <div class="absolute left-0 top-0 h-full bg-nexus-cyan animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%; animation: loadBar 1.5s forwards;"></div>
+        </div>
+        <p class="font-body text-nexus-gray mt-2 text-sm uppercase tracking-widest">Establishing Uplink...</p>
+    </div>
+    <style>@keyframes loadBar { 0% { width: 0; } 100% { width: 100%; } }</style>
+
+    <nav class="fixed top-0 w-full z-50 px-4 pt-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto bg-nexus-panel/90 backdrop-blur-md border-b-2 border-nexus-cyan clip-nav flex justify-between items-center px-8 py-4 shadow-neon-cyan">
+            <a href="index.html" class="interactive-el font-heading text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                IRON<span class="text-nexus-cyan">-</span>NEXUS
+            </a>
+            
+            <ul class="hidden lg:flex gap-8 font-heading text-sm text-nexus-gray uppercase tracking-widest">
+                <li><a href="index.html" class="interactive-el hover:text-nexus-cyan transition-colors">Mainframe</a></li>
+                <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">Lore</a></li>
+                <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">Skills</a></li>
+                <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">Vanguard</a></li>
+                <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">Grid</a></li>
+                <li><a href="pricing.html" class="interactive-el hover:text-nexus-cyan transition-colors">Upgrades</a></li>
+                <li><a href="calculator.html" class="interactive-el hover:text-nexus-cyan transition-colors">Scanners</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="interactive-el hidden md:inline-block bg-nexus-orange text-white font-heading text-xs uppercase px-6 py-2 clip-btn shadow-neon-orange font-bold">
+                    Uplink
+                </a>
+                <button id="mobile-menu-btn" class="interactive-el lg:hidden text-nexus-cyan text-2xl"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-nexus-bg/95 backdrop-blur-lg z-[60] flex flex-col items-center justify-center transform translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-8 right-8 text-nexus-cyan text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <ul class="flex flex-col gap-8 font-heading text-2xl text-center uppercase tracking-widest">
+            <li><a href="index.html" class="text-white hover:text-nexus-cyan">Mainframe</a></li>
+            <li><a href="about.html" class="text-white hover:text-nexus-cyan">Lore</a></li>
+            <li><a href="training.html" class="text-white hover:text-nexus-cyan">Skills</a></li>
+            <li><a href="coaches.html" class="text-white hover:text-nexus-cyan">Vanguard</a></li>
+            <li><a href="schedule.html" class="text-white hover:text-nexus-cyan">Grid</a></li>
+            <li><a href="pricing.html" class="text-white hover:text-nexus-cyan">Upgrades</a></li>
+            <li><a href="calculator.html" class="text-white hover:text-nexus-cyan">Scanners</a></li>
+            <li><a href="contact.html" class="text-nexus-orange">Uplink</a></li>
+        </ul>
+    </div>
+
+    <header class="relative pt-40 pb-20 px-6 border-b border-nexus-panel overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')] opacity-10 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto reveal relative z-10 text-center">
+            <div class="inline-block border border-nexus-cyan text-nexus-cyan font-heading text-[10px] px-3 py-1 mb-4 uppercase tracking-widest shadow-neon-cyan bg-nexus-cyan/10">
+                // SECURE_COMMUNICATIONS
+            </div>
+            <h1 class="font-heading text-5xl md:text-7xl font-black text-white mb-6 uppercase tracking-tighter">
+                ESTABLISH <span class="text-transparent bg-clip-text bg-gradient-to-r from-nexus-cyan to-nexus-teal hover-glitch">UPLINK.</span>
+            </h1>
+            <p class="font-body text-xl text-nexus-gray max-w-2xl mx-auto leading-relaxed">
+                Connect with the Mainframe. Extract location coordinates, request facility access, or initiate corporate guild synergies.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-16 bg-nexus-panel border-b border-nexus-teal/30">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-6 reveal">
+            <a href="tel:+8801711000000" class="interactive-el bg-nexus-bg border border-nexus-cyan p-8 text-center group hover:shadow-neon-cyan transition-shadow clip-angled">
+                <i class="fa-solid fa-phone-volume text-4xl text-nexus-cyan mb-4 group-hover:animate-pulse"></i>
+                <h4 class="font-heading text-xl text-white uppercase mb-1">Voice Node</h4>
+                <p class="font-body text-nexus-gray text-sm mb-4">Direct HQ Ping</p>
+                <p class="font-heading text-nexus-cyan tracking-widest">+880 1711 000 000</p>
+            </a>
+
+            <a href="https://wa.me/8801711000000" class="interactive-el bg-nexus-bg border border-nexus-orange p-8 text-center group hover:shadow-neon-orange transition-shadow clip-angled transform md:-translate-y-4">
+                <i class="fa-brands fa-whatsapp text-4xl text-nexus-orange mb-4 group-hover:animate-pulse"></i>
+                <h4 class="font-heading text-xl text-white uppercase mb-1">Encrypted Pulse</h4>
+                <p class="font-body text-nexus-gray text-sm mb-4">24/7 Rapid Comms</p>
+                <p class="font-heading text-nexus-orange tracking-widest">WHATSAPP DIRECT</p>
+            </a>
+
+            <a href="mailto:sysadmin@ironnexus.bd" class="interactive-el bg-nexus-bg border border-white/30 p-8 text-center group hover:border-white transition-colors clip-angled">
+                <i class="fa-solid fa-envelope text-4xl text-white/50 mb-4 group-hover:text-white transition-colors"></i>
+                <h4 class="font-heading text-xl text-white uppercase mb-1">Data Packet</h4>
+                <p class="font-body text-nexus-gray text-sm mb-4">Corporate & Admin</p>
+                <p class="font-heading text-white tracking-widest">ADMIN@NEXUS.BD</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] relative z-10">
+        <div class="max-w-7xl mx-auto px-6 reveal">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <h2 class="font-heading text-4xl text-white uppercase mb-2">Sanctuary <span class="text-nexus-cyan">Coordinates.</span></h2>
+                    <p class="font-body text-nexus-gray uppercase tracking-widest">Select target facility for spatial data.</p>
+                </div>
+                <div class="flex gap-6 overflow-x-auto no-scrollbar mt-6 md:mt-0 font-heading text-sm tracking-widest">
+                    <button onclick="switchHub('gulshan')" id="btn-gulshan" class="hub-btn active interactive-el pb-1 whitespace-nowrap">GULSHAN_HQ</button>
+                    <button onclick="switchHub('banani')" id="btn-banani" class="hub-btn interactive-el pb-1 whitespace-nowrap">BANANI_SECTOR</button>
+                    <button onclick="switchHub('dhanmondi')" id="btn-dhanmondi" class="hub-btn interactive-el pb-1 whitespace-nowrap">DHANMONDI_VAULT</button>
+                </div>
+            </div>
+
+            <div class="bg-nexus-panel border-2 border-nexus-teal p-2 clip-angled shadow-neon-cyan">
+                
+                <div id="hub-gulshan" class="hub-panel active">
+                    <div class="grid md:grid-cols-2 gap-8 items-center bg-nexus-bg p-6 md:p-10 clip-angled">
+                        <div>
+                            <span class="font-heading text-[10px] text-nexus-cyan uppercase tracking-widest mb-4 block">> PRIMARY_MAINFRAME</span>
+                            <h3 class="font-heading text-3xl text-white uppercase mb-4">Gulshan Avenue</h3>
+                            <p class="font-body text-nexus-gray leading-relaxed mb-6">
+                                Level 5 & 6, Cyberspace Tower<br>Gulshan Avenue, Dhaka 1212
+                            </p>
+                            <ul class="space-y-3 font-body text-sm text-nexus-cyan mb-8">
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Flagship Iron Grid</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Executive Valet Parking</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Elite Cryo-Forge Saunas</li>
+                            </ul>
+                            <a href="#" class="inline-block bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase text-xs px-6 py-3 hover:bg-white transition-colors clip-btn interactive-el">Get Navigation Vector</a>
+                        </div>
+                        <div class="h-[300px] border border-nexus-cyan p-1 clip-angled">
+                            <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=800" class="w-full h-full object-cover grayscale opacity-80 hover:grayscale-0 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hub-banani" class="hub-panel">
+                    <div class="grid md:grid-cols-2 gap-8 items-center bg-nexus-bg p-6 md:p-10 clip-angled border-nexus-orange shadow-neon-orange">
+                        <div>
+                            <span class="font-heading text-[10px] text-nexus-orange uppercase tracking-widest mb-4 block">> METABOLIC_SECTOR</span>
+                            <h3 class="font-heading text-3xl text-white uppercase mb-4">Banani Block E</h3>
+                            <p class="font-body text-nexus-gray leading-relaxed mb-6">
+                                Level 3, The Terminal Building<br>Road 11, Banani, Dhaka 1213
+                            </p>
+                            <ul class="space-y-3 font-body text-sm text-nexus-orange mb-8">
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> High-Output Turf Zone</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Secured Underground Bay</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Pre-Workout Elixir Bar</li>
+                            </ul>
+                            <a href="#" class="inline-block bg-nexus-orange text-white font-heading font-bold uppercase text-xs px-6 py-3 hover:bg-white hover:text-nexus-orange transition-colors clip-btn interactive-el">Get Navigation Vector</a>
+                        </div>
+                        <div class="h-[300px] border border-nexus-orange p-1 clip-angled">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=800" class="w-full h-full object-cover grayscale opacity-80 hover:grayscale-0 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hub-dhanmondi" class="hub-panel">
+                    <div class="grid md:grid-cols-2 gap-8 items-center bg-nexus-bg p-6 md:p-10 clip-angled border-white/50 shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                        <div>
+                            <span class="font-heading text-[10px] text-white uppercase tracking-widest mb-4 block">> STEALTH_ZONE_ACTIVE</span>
+                            <h3 class="font-heading text-3xl text-white uppercase mb-4">Dhanmondi Vault</h3>
+                            <p class="font-body text-nexus-gray leading-relaxed mb-6">
+                                Level 2, Hyperion Complex<br>Road 27 (Old), Dhanmondi, Dhaka 1209
+                            </p>
+                            <ul class="space-y-3 font-body text-sm text-white mb-8">
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Female-Only Stealth Wing</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> Neural Reset Mobility Studio</li>
+                                <li><i class="fa-solid fa-check text-nexus-gray mr-2"></i> InBody Diagnostic Lab</li>
+                            </ul>
+                            <a href="#" class="inline-block bg-white text-nexus-bg font-heading font-bold uppercase text-xs px-6 py-3 hover:bg-nexus-gray transition-colors clip-btn interactive-el">Get Navigation Vector</a>
+                        </div>
+                        <div class="h-[300px] border border-white/50 p-1 clip-angled">
+                            <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=800" class="w-full h-full object-cover grayscale opacity-80 hover:grayscale-0 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-bg border-y border-nexus-panel">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-20 reveal">
+            
+            <div class="bg-nexus-panel border-l-4 border-nexus-cyan p-8 md:p-12 relative shadow-neon-cyan">
+                <div id="form-loader" class="hidden absolute inset-0 bg-nexus-panel/95 z-20 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-circle-notch text-4xl text-nexus-cyan animate-spin mb-4"></i>
+                    <p class="font-heading text-xs text-nexus-cyan uppercase tracking-widest">Encrypting Packet...</p>
+                </div>
+
+                <h3 class="font-heading text-3xl text-white uppercase mb-2">Transmission <span class="text-nexus-cyan">Terminal</span></h3>
+                <p class="font-body text-sm text-nexus-gray mb-8">Input your query. HQ will process within 24 hours.</p>
+
+                <form id="contact-form" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" required class="cyber-input interactive-el" placeholder="Operator Alias">
+                        <input type="email" required class="cyber-input interactive-el" placeholder="Email Node">
+                    </div>
+                    <select required class="cyber-input interactive-el appearance-none text-nexus-gray">
+                        <option value="" disabled selected>Select Directive</option>
+                        <option>License Inquiry (Membership)</option>
+                        <option>Account Freeze Protocol</option>
+                        <option>Corporate Guilds (B2B)</option>
+                        <option>Vanguard Recruitment</option>
+                        <option>General Support</option>
+                    </select>
+                    <textarea rows="4" required class="cyber-input interactive-el resize-none" placeholder="Enter data packet..."></textarea>
+                    
+                    <button type="submit" class="interactive-el w-full bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase py-4 clip-btn hover:bg-white transition-all shadow-neon-cyan mt-4 tracking-widest">
+                        Execute Send
+                    </button>
+                </form>
+            </div>
+
+            <div class="space-y-12">
+                <div>
+                    <h4 class="font-heading text-xl text-white uppercase mb-4">> Corporate Guilds (B2B)</h4>
+                    <p class="font-body text-nexus-gray text-sm leading-relaxed mb-4">
+                        Upgrade your entire workforce. We establish unified billing networks and exclusive Decompression Modules for tech firms and agencies operating within the Dhaka grid.
+                    </p>
+                    <a href="mailto:b2b@ironnexus.bd" class="text-nexus-cyan font-heading text-xs uppercase tracking-widest hover:text-white transition-colors interactive-el border-b border-nexus-cyan pb-1">Ping Corporate Lead</a>
+                </div>
+
+                <div class="border-t border-nexus-teal/30 pt-8">
+                    <h4 class="font-heading text-xl text-white uppercase mb-4">> Join the Vanguard</h4>
+                    <p class="font-body text-nexus-gray text-sm leading-relaxed mb-4">
+                        We only deploy certified biomechanical engineers. If you possess an NSCA, EXOS, or equivalent certification, and understand physiological hacking, upload your dossier.
+                    </p>
+                    <a href="mailto:careers@ironnexus.bd" class="text-nexus-orange font-heading text-xs uppercase tracking-widest hover:text-white transition-colors interactive-el border-b border-nexus-orange pb-1">Submit Credentials</a>
+                </div>
+
+                <div class="bg-nexus-bg border border-nexus-gray/20 p-6 clip-angled mt-8">
+                    <h4 class="font-heading text-sm text-nexus-gray uppercase tracking-widest mb-4 border-b border-nexus-gray/20 pb-2">Arrival Protocol</h4>
+                    <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-car text-white mt-1"></i> <strong>Valet Bypass:</strong> Complimentary vehicle drop-off at Gulshan HQ.</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-clock text-white mt-1"></i> <strong>Traffic Buffer:</strong> T-minus 15m arrival recommended. Studio doors lock precisely at T+3 minutes.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] relative z-10">
+        <div class="max-w-4xl mx-auto px-6 reveal">
+            <h2 class="font-heading text-3xl text-white uppercase mb-12 text-center">> Intel <span class="text-nexus-cyan">Database</span></h2>
+            
+            <div class="space-y-4">
+                <div class="bg-nexus-panel border border-nexus-teal/50 clip-angled overflow-hidden">
+                    <button class="accordion-btn interactive-el w-full px-8 py-5 flex justify-between items-center text-left hover:bg-nexus-bg transition-colors">
+                        <span class="font-heading text-sm text-white uppercase tracking-widest">How does the 45-Day Freeze Protocol work?</span>
+                        <i class="fa-solid fa-plus text-nexus-cyan transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content px-8 bg-nexus-bg">
+                        <p class="text-nexus-gray pb-6 font-body text-sm leading-relaxed border-t border-nexus-teal/30 pt-4">
+                            We acknowledge the Dhaka reality. Solar (Annual) License holders can freeze their account for up to 45 days per cycle via the Nexus App to accommodate Ramadan fasting or extended international corporate travel.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-nexus-panel border border-nexus-teal/50 clip-angled overflow-hidden">
+                    <button class="accordion-btn interactive-el w-full px-8 py-5 flex justify-between items-center text-left hover:bg-nexus-bg transition-colors">
+                        <span class="font-heading text-sm text-white uppercase tracking-widest">Who commands the Stealth Zone?</span>
+                        <i class="fa-solid fa-plus text-nexus-cyan transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content px-8 bg-nexus-bg">
+                        <p class="text-nexus-gray pb-6 font-body text-sm leading-relaxed border-t border-nexus-teal/30 pt-4">
+                            The Stealth Zone at Dhanmondi Vault is a biometrically sealed, female-only environment. It is commanded entirely by our elite female Vanguard Operators, ensuring absolute privacy without sacrificing hardware quality.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-nexus-panel border border-nexus-teal/50 clip-angled overflow-hidden">
+                    <button class="accordion-btn interactive-el w-full px-8 py-5 flex justify-between items-center text-left hover:bg-nexus-bg transition-colors">
+                        <span class="font-heading text-sm text-white uppercase tracking-widest">Do I need to be high-level to join?</span>
+                        <i class="fa-solid fa-plus text-nexus-cyan transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content px-8 bg-nexus-bg">
+                        <p class="text-nexus-gray pb-6 font-body text-sm leading-relaxed border-t border-nexus-teal/30 pt-4">
+                            No. Your current HP or level does not matter. We utilize InBody scanners to establish your baseline, and our Operators scale every deployment—from heavy Tank lifting to Monk mobility—to match your specific capabilities.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-panel border-t border-nexus-teal/30 text-center">
+        <div class="max-w-4xl mx-auto px-6 reveal">
+            <h2 class="font-heading text-2xl text-white uppercase mb-8">Synchronize with the <span class="text-nexus-cyan">Network</span></h2>
+            
+            <div class="flex flex-wrap justify-center gap-6 mb-12">
+                <a href="#" class="interactive-el bg-nexus-bg border border-nexus-cyan text-nexus-cyan px-8 py-4 font-heading text-sm uppercase tracking-widest hover:bg-nexus-cyan hover:text-nexus-bg transition-all clip-btn shadow-neon-cyan flex items-center gap-3">
+                    <i class="fa-brands fa-apple text-xl"></i> iOS Core App
+                </a>
+                <a href="#" class="interactive-el bg-nexus-bg border border-nexus-gray text-nexus-gray px-8 py-4 font-heading text-sm uppercase tracking-widest hover:bg-white hover:text-nexus-bg transition-all clip-btn flex items-center gap-3">
+                    <i class="fa-brands fa-android text-xl"></i> Android APK
+                </a>
+            </div>
+
+            <div class="flex justify-center gap-8">
+                <a href="#" class="interactive-el text-nexus-gray hover:text-nexus-magenta hover:drop-shadow-[0_0_8px_rgba(255,0,127,0.8)] transition-all text-3xl"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="interactive-el text-nexus-gray hover:text-nexus-cyan hover:drop-shadow-[0_0_8px_rgba(102,252,241,0.8)] transition-all text-3xl"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="interactive-el text-nexus-gray hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all text-3xl"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050608] border-t-2 border-nexus-cyan pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-1">
+                <a href="index.html" class="interactive-el font-heading text-3xl font-black text-white tracking-wider flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                    NEXUS
+                </a>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-6">
+                    Cybernetic Fitness Hub.<br>Upgrade your physical avatar in Dhaka's premier data-driven facility.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-cyan uppercase tracking-widest mb-6">Database</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Lore</a></li>
+                    <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Skill Trees</a></li>
+                    <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Vanguard</a></li>
+                    <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Grid</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-6">Hardware</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="pricing.html" class="interactive-el hover:text-nexus-orange transition-colors">> Upgrades (Pricing)</a></li>
+                    <li><a href="calculator.html" class="interactive-el hover:text-nexus-orange transition-colors">> Bio-Scanners</a></li>
+                    <li><a href="contact.html" class="interactive-el text-nexus-orange">> Uplink</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading text-sm text-white uppercase tracking-widest mb-6">Coordinates</h4>
+                <address class="not-italic font-body text-sm text-nexus-gray space-y-2">
+                    <p>Level 5, Cyberspace Tower</p>
+                    <p>Gulshan Avenue</p>
+                    <p>Dhaka 1212, BD</p>
+                    <p class="mt-4 pt-4 border-t border-nexus-panel"><a href="tel:+8801711000000" class="interactive-el text-nexus-cyan hover:text-white transition-colors">> SYS_PING: +880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 border-t border-nexus-panel pt-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+            <p class="font-body text-xs text-nexus-gray uppercase tracking-widest">&copy; 2026 IRON-NEXUS BD. ALL RIGHTS RESERVED.</p>
+            <div class="font-body text-xs text-nexus-gray uppercase tracking-widest flex gap-4">
+                <span class="text-green-500"><i class="fa-solid fa-circle-check text-[8px] align-middle"></i> SECURE_CONNECTION</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-nexus-panel border-l-4 border-nexus-cyan px-6 py-4 transform translate-x-[150%] transition-transform duration-300 z-[200] shadow-neon-cyan flex items-center gap-4">
+        <i class="fa-solid fa-satellite-dish text-nexus-cyan text-xl"></i>
+        <div>
+            <p class="font-heading text-sm text-white uppercase tracking-widest">Packet Uploaded</p>
+            <p class="font-body text-xs text-nexus-gray uppercase">HQ is reviewing data.</p>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        const interactives = document.querySelectorAll('.interactive-el, a, button, input, select, textarea');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Bootloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 700);
+            }, 1500);
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
+        closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2'); nav.classList.remove('pt-4');
+            } else {
+                nav.classList.remove('py-2'); nav.classList.add('pt-4');
+            }
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // Location Switcher
+        function switchHub(id) {
+            document.querySelectorAll('.hub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.hub-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`hub-${id}`).classList.add('active');
+            document.getElementById(`btn-${id}`).classList.add('active');
+        }
+
+        // Accordion
+        const accordionBtns = document.querySelectorAll('.accordion-btn');
+        accordionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                const isOpen = content.classList.contains('open');
+
+                document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('open'));
+                document.querySelectorAll('.fa-minus').forEach(i => { i.classList.remove('fa-minus'); i.classList.add('fa-plus'); });
+
+                if (!isOpen) {
+                    content.classList.add('open');
+                    icon.classList.remove('fa-plus');
+                    icon.classList.add('fa-minus');
+                }
+            });
+        });
+
+        // Form Submit
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loader = document.getElementById('form-loader');
+            const toast = document.getElementById('toast');
+            
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                this.reset();
+                toast.classList.remove('translate-x-[150%]');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-[150%]');
+                }, 4000);
+            }, 1500);
+        });
+
+    </script>
+</body>
+</html>

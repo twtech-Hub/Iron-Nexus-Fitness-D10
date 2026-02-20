@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON-NEXUS | Cybernetic Fitness Hub</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0B0C10',
+                            panel: '#1F2833',
+                            cyan: '#66FCF1',
+                            teal: '#45A29E',
+                            orange: '#FF4500',
+                            gray: '#C5C6C7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(102, 252, 241, 0.5), 0 0 20px rgba(102, 252, 241, 0.3)',
+                        'neon-orange': '0 0 10px rgba(255, 69, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.3)',
+                    },
+                    animation: {
+                        'scanline': 'scanline 6s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0B0C10; color: #C5C6C7; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: #0B0C10; }
+        ::-webkit-scrollbar-thumb { background: #45A29E; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+        /* Cyberpunk Clip Paths */
+        .clip-angled { clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
+        .clip-btn { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .clip-nav { clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
+
+        /* Glitch Effect */
+        .glitch-text:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1;
+            text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-10deg); }
+            40% { transform: skew(10deg); }
+            60% { transform: skew(-5deg); }
+            80% { transform: skew(5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; pointer-events: none; z-index: 50; opacity: 0.4;
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Form Inputs */
+        .cyber-input {
+            background: rgba(31, 40, 51, 0.6); border: 1px solid #45A29E; color: #66FCF1;
+            padding: 1rem; width: 100%; outline: none; transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-input:focus { border-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.3); background: rgba(31, 40, 51, 0.9); }
+    </style>
+</head>
+<body class="font-body selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <div class="scanlines"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-nexus-bg z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="font-heading text-4xl text-nexus-cyan font-bold mb-4 glitch-text tracking-widest">IRON-NEXUS</div>
+        <div class="w-64 h-1 bg-nexus-panel mt-4 overflow-hidden relative">
+            <div class="absolute left-0 top-0 h-full bg-nexus-orange animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%; animation: loadBar 1.5s forwards;"></div>
+        </div>
+        <p class="font-body text-nexus-gray mt-2 text-sm uppercase tracking-widest">Compiling Physical Assets...</p>
+    </div>
+    <style>@keyframes loadBar { 0% { width: 0; } 100% { width: 100%; } }</style>
+
+    <nav class="fixed top-0 w-full z-50 px-4 pt-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto bg-nexus-panel/90 backdrop-blur-md border-b-2 border-nexus-cyan clip-nav flex justify-between items-center px-8 py-4 shadow-neon-cyan">
+            <a href="index.html" class="font-heading text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                IRON<span class="text-nexus-cyan">-</span>NEXUS
+            </a>
+            
+            <ul class="hidden lg:flex gap-8 font-heading text-sm text-nexus-gray uppercase tracking-widest">
+                <li><a href="index.html" class="text-nexus-cyan drop-shadow-[0_0_8px_rgba(102,252,241,0.8)]">Mainframe</a></li>
+                <li><a href="about.html" class="hover:text-nexus-cyan transition-colors">Lore</a></li>
+                <li><a href="training.html" class="hover:text-nexus-cyan transition-colors">Skills</a></li>
+                <li><a href="coaches.html" class="hover:text-nexus-cyan transition-colors">Vanguard</a></li>
+                <li><a href="schedule.html" class="hover:text-nexus-cyan transition-colors">Grid</a></li>
+                <li><a href="pricing.html" class="hover:text-nexus-cyan transition-colors">Upgrades</a></li>
+                <li><a href="calculator.html" class="hover:text-nexus-cyan transition-colors">Scanners</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="hidden md:inline-block bg-nexus-orange text-white font-heading text-xs uppercase px-6 py-2 clip-btn hover:bg-white hover:text-nexus-orange transition-colors shadow-neon-orange font-bold">
+                    Uplink
+                </a>
+                <button id="mobile-menu-btn" class="lg:hidden text-nexus-cyan text-2xl"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-nexus-bg/95 backdrop-blur-lg z-[60] flex flex-col items-center justify-center transform translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-8 right-8 text-nexus-cyan text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <ul class="flex flex-col gap-8 font-heading text-2xl text-center uppercase tracking-widest">
+            <li><a href="index.html" class="text-nexus-cyan">Mainframe</a></li>
+            <li><a href="about.html" class="text-white hover:text-nexus-cyan">Lore</a></li>
+            <li><a href="training.html" class="text-white hover:text-nexus-cyan">Skills</a></li>
+            <li><a href="coaches.html" class="text-white hover:text-nexus-cyan">Vanguard</a></li>
+            <li><a href="schedule.html" class="text-white hover:text-nexus-cyan">Grid</a></li>
+            <li><a href="pricing.html" class="text-white hover:text-nexus-cyan">Upgrades</a></li>
+            <li><a href="calculator.html" class="text-white hover:text-nexus-cyan">Scanners</a></li>
+            <li><a href="contact.html" class="text-nexus-orange">Uplink</a></li>
+        </ul>
+    </div>
+
+    <header class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920" class="w-full h-full object-cover opacity-20 mix-blend-luminosity">
+            <div class="absolute inset-0 bg-gradient-to-b from-nexus-bg via-transparent to-nexus-bg"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#0B0C10_100%)]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
+            <div>
+                <div class="inline-block border border-nexus-cyan text-nexus-cyan font-heading text-xs px-3 py-1 mb-6 uppercase tracking-widest shadow-neon-cyan bg-nexus-cyan/10">
+                    <span class="w-2 h-2 inline-block bg-nexus-cyan rounded-full animate-pulse mr-2"></span> System Online
+                </div>
+                <h1 class="font-heading text-5xl md:text-7xl font-black text-white mb-4 leading-tight uppercase">
+                    Level Up Your <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-nexus-cyan to-nexus-teal glitch-text inline-block">Avatar.</span>
+                </h1>
+                <p class="font-body text-xl text-nexus-gray mb-8 max-w-lg border-l-2 border-nexus-orange pl-4">
+                    Dhaka's first cyber-athletic facility. Escape the concrete matrix. Upgrade your physical chassis. Forge your legacy.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="pricing.html" class="bg-nexus-cyan text-nexus-bg font-heading font-bold text-sm uppercase px-8 py-4 clip-btn hover:bg-white transition-all shadow-neon-cyan">
+                        Initialize Upgrade
+                    </a>
+                    <a href="about.html" class="border border-nexus-gray text-white font-heading font-bold text-sm uppercase px-8 py-4 clip-btn hover:border-nexus-orange hover:text-nexus-orange transition-all">
+                        View Database
+                    </a>
+                </div>
+            </div>
+            
+            <div class="bg-nexus-panel/80 border border-nexus-teal p-6 clip-angled backdrop-blur-md shadow-neon-cyan relative">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-nexus-cyan/20 to-transparent"></div>
+                <h3 class="font-heading text-xl text-white mb-6 border-b border-nexus-teal/50 pb-2">LOCAL_TELEMETRY // DHAKA</h3>
+                
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <span class="font-body text-nexus-gray uppercase tracking-widest text-sm"><i class="fa-regular fa-clock text-nexus-cyan w-6"></i> Server Time</span>
+                        <span class="font-heading text-white text-lg" id="live-clock">00:00:00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body text-nexus-gray uppercase tracking-widest text-sm"><i class="fa-solid fa-smog text-nexus-cyan w-6"></i> Ext. AQI</span>
+                        <span class="font-heading text-nexus-orange text-lg">145 (Hazard)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body text-nexus-gray uppercase tracking-widest text-sm"><i class="fa-solid fa-wind text-nexus-cyan w-6"></i> Int. AQI (HEPA)</span>
+                        <span class="font-heading text-nexus-cyan text-lg">012 (Pure)</span>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-nexus-teal/30">
+                        <div class="flex justify-between font-body text-xs uppercase tracking-widest mb-2">
+                            <span class="text-nexus-gray">Gulshan Hub Load</span>
+                            <span class="text-nexus-cyan" id="hub-load-text">42%</span>
+                        </div>
+                        <div class="w-full bg-nexus-bg h-2 rounded-full overflow-hidden">
+                            <div class="bg-nexus-cyan h-full transition-all duration-1000 shadow-neon-cyan" id="hub-load-bar" style="width: 42%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-24 bg-nexus-bg border-y border-nexus-panel relative">
+        <div class="max-w-7xl mx-auto px-6 reveal">
+            <div class="text-center max-w-3xl mx-auto">
+                <i class="fa-solid fa-biohazard text-4xl text-nexus-orange mb-6"></i>
+                <h2 class="font-heading text-3xl md:text-5xl text-white mb-6 uppercase">Break The <span class="text-nexus-orange">Simulation.</span></h2>
+                <p class="font-body text-lg text-nexus-gray leading-relaxed">
+                    The corporate grind in Gulshan and the gridlock of Dhaka traffic are designed to drain your HP (Health Points). Sitting at a desk destroys your posture; local diets heavily indexed in processed oils destroy your metabolism. IRON-NEXUS is the ultimate patch. We treat fitness as an RPG—track stats, defeat gravity, and ascend.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] relative">
+        <div class="max-w-7xl mx-auto px-6 reveal">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <h2 class="font-heading text-4xl text-white uppercase mb-2">Select Your <span class="text-nexus-cyan">Skill Tree.</span></h2>
+                    <p class="font-body text-nexus-gray uppercase tracking-widest">Choose your class. Master your mechanics.</p>
+                </div>
+                <a href="training.html" class="font-heading text-xs text-nexus-cyan hover:text-white transition-colors border-b border-nexus-cyan mt-4 md:mt-0 uppercase tracking-widest">View All Protocols ></a>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-nexus-panel border border-nexus-teal p-8 clip-angled group hover:border-nexus-cyan transition-all cursor-pointer">
+                    <i class="fa-solid fa-dumbbell text-4xl text-nexus-gray group-hover:text-nexus-cyan transition-colors mb-6"></i>
+                    <h3 class="font-heading text-2xl text-white mb-2 uppercase">Tank Class</h3>
+                    <p class="font-body text-nexus-gray text-sm mb-6 h-12">Hypertrophy and absolute strength. Build armor. Move heavy iron.</p>
+                    <div class="h-1 w-full bg-nexus-bg mb-4"><div class="h-full bg-nexus-cyan w-0 group-hover:w-full transition-all duration-500"></div></div>
+                    <ul class="font-body text-xs text-nexus-teal uppercase tracking-widest space-y-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                        <li>> Powerlifting Mechanics</li>
+                        <li>> Progressive Overload</li>
+                        <li>> Calibrated Plates</li>
+                    </ul>
+                </div>
+
+                <div class="bg-nexus-panel border border-nexus-orange/50 p-8 clip-angled group hover:border-nexus-orange transition-all cursor-pointer transform md:-translate-y-4 shadow-neon-orange">
+                    <i class="fa-solid fa-fire text-4xl text-nexus-gray group-hover:text-nexus-orange transition-colors mb-6"></i>
+                    <h3 class="font-heading text-2xl text-white mb-2 uppercase">Striker Class</h3>
+                    <p class="font-body text-nexus-gray text-sm mb-6 h-12">High-intensity metabolic conditioning. Burn fuel. Maximize stamina.</p>
+                    <div class="h-1 w-full bg-nexus-bg mb-4"><div class="h-full bg-nexus-orange w-0 group-hover:w-full transition-all duration-500"></div></div>
+                    <ul class="font-body text-xs text-nexus-orange uppercase tracking-widest space-y-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                        <li>> HIIT Assault Modules</li>
+                        <li>> Combat / Heavy Bag</li>
+                        <li>> VO2 Max Expansion</li>
+                    </ul>
+                </div>
+
+                <div class="bg-nexus-panel border border-nexus-teal p-8 clip-angled group hover:border-white transition-all cursor-pointer">
+                    <i class="fa-solid fa-yin-yang text-4xl text-nexus-gray group-hover:text-white transition-colors mb-6"></i>
+                    <h3 class="font-heading text-2xl text-white mb-2 uppercase">Monk Class</h3>
+                    <p class="font-body text-nexus-gray text-sm mb-6 h-12">Mobility, flexibility, and neural resets. Restore HP.</p>
+                    <div class="h-1 w-full bg-nexus-bg mb-4"><div class="h-full bg-white w-0 group-hover:w-full transition-all duration-500"></div></div>
+                    <ul class="font-body text-xs text-white uppercase tracking-widest space-y-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                        <li>> Fascial Release Flow</li>
+                        <li>> Bio-mechanical Rehab</li>
+                        <li>> Cryotherapy Recovery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-panel border-y border-nexus-teal/30">
+        <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center reveal">
+            <div>
+                <h2 class="font-heading text-3xl text-white uppercase mb-4"><i class="fa-solid fa-fingerprint text-nexus-cyan mr-3"></i> Quick Bio-Scan</h2>
+                <p class="font-body text-nexus-gray mb-8">Run a diagnostic on your physical avatar. Input parameters to calculate your Base Mass Index.</p>
+                <form id="quick-bmi" class="space-y-4">
+                    <div class="flex gap-4">
+                        <input type="number" id="qb-h" class="cyber-input" placeholder="Height (CM)" required>
+                        <input type="number" id="qb-w" class="cyber-input" placeholder="Weight (KG)" required>
+                    </div>
+                    <button type="submit" class="w-full bg-nexus-teal/20 border border-nexus-teal text-nexus-cyan font-heading uppercase py-3 hover:bg-nexus-cyan hover:text-nexus-bg transition-colors font-bold">
+                        Initialize Scan
+                    </button>
+                </form>
+            </div>
+            <div class="bg-nexus-bg p-8 border border-nexus-gray/20 relative flex flex-col items-center justify-center min-h-[250px]">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(102,252,241,0.1)_0%,transparent_70%)]"></div>
+                <p class="font-body text-nexus-gray uppercase tracking-widest mb-2 z-10 text-xs">Diagnostic Output</p>
+                <div id="qb-result" class="text-center z-10 hidden">
+                    <h3 class="font-heading text-6xl text-white mb-2" id="qb-val">00.0</h3>
+                    <span id="qb-status" class="inline-block px-4 py-1 border font-heading text-xs uppercase tracking-widest">STATUS</span>
+                </div>
+                <div id="qb-idle" class="z-10 text-nexus-teal font-heading animate-pulse">AWAITING DATA INPUT...</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-bg relative">
+        <div class="max-w-7xl mx-auto px-6 reveal">
+            <h2 class="font-heading text-3xl text-white uppercase mb-12 text-center">Player <span class="text-nexus-cyan">Logs.</span></h2>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-nexus-panel p-6 border-l-4 border-nexus-cyan">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-heading text-white uppercase">Tariq R.</h4>
+                            <p class="font-body text-[10px] text-nexus-cyan tracking-widest uppercase">Level 12 Tank</p>
+                        </div>
+                        <i class="fa-solid fa-quote-right text-nexus-gray/20 text-2xl"></i>
+                    </div>
+                    <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                        "Corporate life in Banani was draining my stamina. Iron-Nexus completely rewired my routine. The data-driven approach to strength building is unmatched in Dhaka."
+                    </p>
+                </div>
+                <div class="bg-nexus-panel p-6 border-l-4 border-nexus-orange">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-heading text-white uppercase">Samira K.</h4>
+                            <p class="font-body text-[10px] text-nexus-orange tracking-widest uppercase">Level 8 Striker</p>
+                        </div>
+                        <i class="fa-solid fa-quote-right text-nexus-gray/20 text-2xl"></i>
+                    </div>
+                    <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                        "The stealth zone (female-only section) is incredible. I can hit the assault bikes and heavy bags without any external distractions. Pure focus."
+                    </p>
+                </div>
+                <div class="bg-nexus-panel p-6 border-l-4 border-white">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-heading text-white uppercase">Arafat M.</h4>
+                            <p class="font-body text-[10px] text-white tracking-widest uppercase">Level 15 Monk</p>
+                        </div>
+                        <i class="fa-solid fa-quote-right text-nexus-gray/20 text-2xl"></i>
+                    </div>
+                    <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                        "I came in with severe lower back pain from coding all day. The mobility skill tree and the coaches fixed my chassis. The facility feels like stepping into the future."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 border-y border-nexus-teal/30 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 reveal">
+            <div>
+                <h2 class="font-heading text-4xl text-white uppercase mb-6">The <span class="text-nexus-cyan">Vanguard.</span></h2>
+                <p class="font-body text-nexus-gray mb-8">Our coaches are elite operators. They hold international certifications and utilize biometric data to construct your upgrade path.</p>
+                <div class="flex gap-4 mb-8">
+                    <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=150" class="w-16 h-16 object-cover border-2 border-nexus-cyan rounded-full grayscale hover:grayscale-0 transition-all cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=150" class="w-16 h-16 object-cover border-2 border-nexus-orange rounded-full grayscale hover:grayscale-0 transition-all cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=150" class="w-16 h-16 object-cover border-2 border-white rounded-full grayscale hover:grayscale-0 transition-all cursor-pointer">
+                </div>
+                <a href="coaches.html" class="font-heading text-sm text-nexus-cyan hover:text-white uppercase tracking-widest border-b border-nexus-cyan pb-1">Inspect Roster ></a>
+            </div>
+
+            <div class="bg-nexus-bg p-8 border border-nexus-gray/20 shadow-lg">
+                <h3 class="font-heading text-2xl text-white uppercase mb-6"><i class="fa-solid fa-box-open text-nexus-orange mr-2"></i> Base Amenities</h3>
+                <ul class="space-y-4 font-body text-sm text-nexus-gray">
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-fingerprint text-nexus-cyan mt-1"></i>
+                        <div>
+                            <strong class="text-white block uppercase tracking-widest text-xs">Biometric Lockers</strong>
+                            No padlocks. Secure your gear with your fingerprint.
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-user-ninja text-nexus-cyan mt-1"></i>
+                        <div>
+                            <strong class="text-white block uppercase tracking-widest text-xs">Stealth Zone (Female Only)</strong>
+                            A fully equipped, secluded sector within the Dhanmondi hub for ultimate privacy.
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-flask text-nexus-cyan mt-1"></i>
+                        <div>
+                            <strong class="text-white block uppercase tracking-widest text-xs">Elixir Bar</strong>
+                            Post-workout macros. Whey isolates, creatine, and pre-workout stims.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 bg-nexus-bg text-center overflow-hidden relative">
+        <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-[2px] bg-nexus-cyan/20"></div>
+        <div class="max-w-5xl mx-auto px-6 relative z-10 reveal">
+            <h2 class="font-heading text-4xl text-white uppercase mb-12 bg-nexus-bg inline-block px-8">Track Your <span class="text-nexus-cyan">Ascension.</span></h2>
+            
+            <div class="grid grid-cols-4 gap-4 md:gap-8 relative">
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-nexus-panel -z-10 transform -translate-y-1/2">
+                    <div class="h-full bg-nexus-cyan transition-all duration-1000" id="progress-line" style="width: 0%;"></div>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-nexus-panel border-2 border-nexus-cyan rounded-full flex items-center justify-center text-nexus-cyan mb-4 z-10 font-heading text-xl shadow-neon-cyan">1</div>
+                    <span class="font-body text-xs text-white uppercase tracking-widest bg-nexus-bg px-2">Initiate</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-nexus-panel border-2 border-nexus-gray rounded-full flex items-center justify-center text-nexus-gray mb-4 z-10 font-heading text-xl prog-node" data-target="2">2</div>
+                    <span class="font-body text-xs text-nexus-gray uppercase tracking-widest bg-nexus-bg px-2">Adapt</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-nexus-panel border-2 border-nexus-gray rounded-full flex items-center justify-center text-nexus-gray mb-4 z-10 font-heading text-xl prog-node" data-target="3">3</div>
+                    <span class="font-body text-xs text-nexus-gray uppercase tracking-widest bg-nexus-bg px-2">Overload</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-nexus-panel border-2 border-nexus-gray rounded-full flex items-center justify-center text-nexus-gray mb-4 z-10 font-heading text-xl prog-node" data-target="4">4</div>
+                    <span class="font-body text-xs text-nexus-gray uppercase tracking-widest bg-nexus-bg px-2 text-nexus-orange font-bold">Ascend</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative overflow-hidden bg-nexus-panel">
+        <div class="absolute -right-40 top-0 w-96 h-96 bg-nexus-cyan/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto px-6 reveal">
+            <div class="bg-nexus-bg border border-nexus-teal p-8 md:p-12 shadow-neon-cyan relative">
+                
+                <div id="form-loader" class="hidden absolute inset-0 bg-nexus-bg/95 z-20 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-spinner text-4xl text-nexus-cyan animate-spin mb-4"></i>
+                    <p class="font-heading text-xs text-nexus-cyan uppercase tracking-widest">Transmitting to Server...</p>
+                </div>
+
+                <div class="text-center mb-10 border-b border-nexus-gray/20 pb-8">
+                    <h2 class="font-heading text-3xl md:text-4xl text-white uppercase mb-2">Initiate <span class="text-nexus-orange">Override.</span></h2>
+                    <p class="font-body text-sm text-nexus-gray">Submit your credentials to unlock a free 1-Day Server Pass.</p>
+                </div>
+
+                <form id="lead-form" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" required class="cyber-input" placeholder="Player Tag (Name)">
+                        <input type="tel" required class="cyber-input" placeholder="Comms Link (Phone)">
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <select class="cyber-input appearance-none text-nexus-gray">
+                            <option value="" disabled selected>Select Faction (Hub)</option>
+                            <option>Gulshan HQ</option>
+                            <option>Banani Sector</option>
+                            <option>Dhanmondi Vault</option>
+                        </select>
+                        <select class="cyber-input appearance-none text-nexus-gray">
+                            <option value="" disabled selected>Primary Objective</option>
+                            <option>Build Armor (Muscle)</option>
+                            <option>Burn Fuel (Fat Loss)</option>
+                            <option>Increase Agility (Mobility)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-nexus-orange text-white font-heading font-bold uppercase py-4 clip-btn hover:bg-white hover:text-nexus-orange transition-all shadow-neon-orange mt-4 text-lg tracking-widest">
+                        Join The Nexus
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050608] border-t-2 border-nexus-cyan pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-1">
+                <a href="index.html" class="font-heading text-3xl font-black text-white tracking-wider flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                    NEXUS
+                </a>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-6">
+                    Cybernetic Fitness Hub.<br>Upgrade your physical avatar in Dhaka's premier data-driven facility.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-cyan uppercase tracking-widest mb-6">Database</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="about.html" class="hover:text-nexus-cyan transition-colors">> Lore</a></li>
+                    <li><a href="training.html" class="hover:text-nexus-cyan transition-colors">> Skill Trees</a></li>
+                    <li><a href="coaches.html" class="hover:text-nexus-cyan transition-colors">> Vanguard</a></li>
+                    <li><a href="schedule.html" class="hover:text-nexus-cyan transition-colors">> Grid</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-6">Hardware</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="pricing.html" class="hover:text-nexus-orange transition-colors">> Upgrades (Pricing)</a></li>
+                    <li><a href="calculator.html" class="hover:text-nexus-orange transition-colors">> Bio-Scanners</a></li>
+                    <li><a href="contact.html" class="hover:text-nexus-orange transition-colors">> Uplink</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading text-sm text-white uppercase tracking-widest mb-6">Coordinates</h4>
+                <address class="not-italic font-body text-sm text-nexus-gray space-y-2">
+                    <p>Level 5, Cyberspace Tower</p>
+                    <p>Gulshan Avenue</p>
+                    <p>Dhaka 1212, BD</p>
+                    <p class="mt-4 pt-4 border-t border-nexus-panel"><a href="tel:+8801711000000" class="text-nexus-cyan hover:text-white transition-colors">> SYS_PING: +880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 border-t border-nexus-panel pt-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+            <p class="font-body text-xs text-nexus-gray uppercase tracking-widest">&copy; 2026 IRON-NEXUS BD. ALL RIGHTS RESERVED.</p>
+            <div class="font-body text-xs text-nexus-gray uppercase tracking-widest flex gap-4">
+                <span class="text-green-500"><i class="fa-solid fa-circle-check text-[8px] align-middle"></i> SECURE_CONNECTION</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-nexus-panel border-l-4 border-nexus-cyan px-6 py-4 transform translate-x-[150%] transition-transform duration-300 z-[200] shadow-neon-cyan flex items-center gap-4">
+        <i class="fa-solid fa-check text-nexus-cyan text-xl"></i>
+        <div>
+            <p class="font-heading text-sm text-white uppercase tracking-widest">Override Accepted</p>
+            <p class="font-body text-xs text-nexus-gray uppercase">Check your comms link.</p>
+        </div>
+    </div>
+
+    <script>
+        // 1. Bootloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 700);
+                
+                // Trigger progress line animation after load
+                setTimeout(animateProgress, 1000);
+            }, 1500);
+        });
+
+        // 2. Mobile Menu Toggle
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('translate-x-full');
+        });
+        closeBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('translate-x-full');
+        });
+
+        // 3. Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2');
+                nav.classList.remove('pt-4');
+            } else {
+                nav.classList.remove('py-2');
+                nav.classList.add('pt-4');
+            }
+        });
+
+        // 4. Live Clock & Hub Load Simulation
+        setInterval(() => {
+            const dhakaTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' }).format(new Date());
+            document.getElementById('live-clock').innerText = dhakaTime;
+        }, 1000);
+
+        setInterval(() => {
+            const bar = document.getElementById('hub-load-bar');
+            const text = document.getElementById('hub-load-text');
+            let current = parseInt(bar.style.width);
+            let fluctuation = Math.floor(Math.random() * 7) - 3;
+            let newVal = current + fluctuation;
+            if(newVal > 95) newVal = 95; if(newVal < 20) newVal = 20;
+            
+            bar.style.width = newVal + '%';
+            text.innerText = newVal + '%';
+            
+            if(newVal > 80) { bar.classList.replace('bg-nexus-cyan', 'bg-nexus-orange'); bar.classList.replace('shadow-neon-cyan', 'shadow-neon-orange'); text.classList.replace('text-nexus-cyan', 'text-nexus-orange');}
+            else { bar.classList.replace('bg-nexus-orange', 'bg-nexus-cyan'); bar.classList.replace('shadow-neon-orange', 'shadow-neon-cyan'); text.classList.replace('text-nexus-orange', 'text-nexus-cyan');}
+        }, 3000);
+
+        // 5. Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // 6. Quick BMI Scan
+        document.getElementById('quick-bmi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const h = parseFloat(document.getElementById('qb-h').value) / 100;
+            const w = parseFloat(document.getElementById('qb-w').value);
+            
+            document.getElementById('qb-idle').style.display = 'none';
+            const resDiv = document.getElementById('qb-result');
+            resDiv.classList.remove('hidden');
+            
+            // Glitch effect on calc
+            const valEl = document.getElementById('qb-val');
+            valEl.innerText = "XX.X";
+            valEl.classList.add('glitch-text');
+            
+            setTimeout(() => {
+                valEl.classList.remove('glitch-text');
+                const bmi = (w / (h * h)).toFixed(1);
+                valEl.innerText = bmi;
+                
+                const status = document.getElementById('qb-status');
+                if(bmi < 18.5) { status.innerText = "DEFICIENT"; status.className = "inline-block px-4 py-1 border font-heading text-xs uppercase tracking-widest text-nexus-orange border-nexus-orange"; }
+                else if(bmi < 24.9) { status.innerText = "OPTIMAL"; status.className = "inline-block px-4 py-1 border font-heading text-xs uppercase tracking-widest text-nexus-cyan border-nexus-cyan"; }
+                else { status.innerText = "OVERLOAD"; status.className = "inline-block px-4 py-1 border font-heading text-xs uppercase tracking-widest text-red-500 border-red-500"; }
+            }, 500);
+        });
+
+        // 7. Progress Line Animation
+        function animateProgress() {
+            const line = document.getElementById('progress-line');
+            const nodes = document.querySelectorAll('.prog-node');
+            
+            setTimeout(() => { line.style.width = '33%'; nodes[0].classList.replace('border-nexus-gray', 'border-nexus-cyan'); nodes[0].classList.replace('text-nexus-gray', 'text-nexus-cyan'); nodes[0].classList.add('shadow-neon-cyan'); }, 1000);
+            setTimeout(() => { line.style.width = '66%'; nodes[1].classList.replace('border-nexus-gray', 'border-nexus-cyan'); nodes[1].classList.replace('text-nexus-gray', 'text-nexus-cyan'); nodes[1].classList.add('shadow-neon-cyan'); }, 2000);
+            setTimeout(() => { line.style.width = '100%'; line.classList.replace('bg-nexus-cyan', 'bg-nexus-orange'); nodes[2].classList.replace('border-nexus-gray', 'border-nexus-orange'); nodes[2].classList.replace('text-nexus-gray', 'text-nexus-orange'); nodes[2].classList.add('shadow-neon-orange'); }, 3000);
+        }
+
+        // 8. Lead Form Submit
+        document.getElementById('lead-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loader = document.getElementById('form-loader');
+            const toast = document.getElementById('toast');
+            
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                this.reset();
+                toast.classList.remove('translate-x-[150%]');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-[150%]');
+                }, 4000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

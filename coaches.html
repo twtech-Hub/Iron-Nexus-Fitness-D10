@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vanguard | IRON-NEXUS Coaches</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0B0C10',
+                            panel: '#1F2833',
+                            cyan: '#66FCF1',
+                            teal: '#45A29E',
+                            orange: '#FF4500',
+                            gray: '#C5C6C7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(102, 252, 241, 0.5), 0 0 20px rgba(102, 252, 241, 0.3)',
+                        'neon-orange': '0 0 10px rgba(255, 69, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.3)',
+                    },
+                    animation: {
+                        'scanline': 'scanline 6s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0B0C10; color: #C5C6C7; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: #0B0C10; }
+        ::-webkit-scrollbar-thumb { background: #45A29E; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+        /* Cyberpunk Clip Paths */
+        .clip-angled { clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
+        .clip-btn { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .clip-nav { clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
+        
+        /* Operator Card Clip */
+        .clip-operator { clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); }
+
+        /* Glitch Effect */
+        .glitch-text:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1;
+            text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-10deg); }
+            40% { transform: skew(10deg); }
+            60% { transform: skew(-5deg); }
+            80% { transform: skew(5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; pointer-events: none; z-index: 50; opacity: 0.4;
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            border: 2px solid #bFFF00; border-radius: 0; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        #custom-cursor.hovering { width: 40px; height: 40px; background-color: #66FCF1; border-radius: 50%; }
+
+        /* Form Inputs */
+        .cyber-input {
+            background: rgba(31, 40, 51, 0.6); border: 1px solid #45A29E; color: #66FCF1;
+            padding: 1rem; width: 100%; outline: none; transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-input:focus { border-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.3); background: rgba(31, 40, 51, 0.9); }
+
+        /* Filtering & Grid */
+        .filter-btn { opacity: 0.5; transition: all 0.3s; }
+        .filter-btn.active { opacity: 1; text-shadow: 0 0 10px currentColor; border-bottom: 2px solid currentColor; padding-bottom: 4px; }
+        
+        .operator-card { display: none; opacity: 0; transform: scale(0.95); transition: all 0.4s ease; }
+        .operator-card.active { display: block; opacity: 1; transform: scale(1); animation: bootUp 0.4s ease forwards; }
+        @keyframes bootUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Dossier Modal */
+        #dossier-modal { opacity: 0; pointer-events: none; transition: all 0.4s ease; backdrop-filter: blur(10px); }
+        #dossier-modal.active { opacity: 1; pointer-events: all; }
+        .dossier-content { transform: scale(0.9); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        #dossier-modal.active .dossier-content { transform: scale(1); }
+        
+        .stat-bar-fill { transition: width 1s cubic-bezier(0.16, 1, 0.3, 1); width: 0%; }
+    </style>
+</head>
+<body class="font-body selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <div class="scanlines"></div>
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-nexus-bg z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="font-heading text-4xl text-nexus-cyan font-bold mb-4 glitch-text tracking-widest">IRON-NEXUS</div>
+        <div class="w-64 h-1 bg-nexus-panel mt-4 overflow-hidden relative">
+            <div class="absolute left-0 top-0 h-full bg-nexus-cyan animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%; animation: loadBar 1.5s forwards;"></div>
+        </div>
+        <p class="font-body text-nexus-gray mt-2 text-sm uppercase tracking-widest">Syncing Operator Roster...</p>
+    </div>
+    <style>@keyframes loadBar { 0% { width: 0; } 100% { width: 100%; } }</style>
+
+    <nav class="fixed top-0 w-full z-50 px-4 pt-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto bg-nexus-panel/90 backdrop-blur-md border-b-2 border-nexus-cyan clip-nav flex justify-between items-center px-8 py-4 shadow-neon-cyan">
+            <a href="index.html" class="interactive-el font-heading text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                IRON<span class="text-nexus-cyan">-</span>NEXUS
+            </a>
+            
+            <ul class="hidden lg:flex gap-8 font-heading text-sm text-nexus-gray uppercase tracking-widest">
+                <li><a href="index.html" class="interactive-el hover:text-nexus-cyan transition-colors">Mainframe</a></li>
+                <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">Lore</a></li>
+                <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">Skills</a></li>
+                <li><a href="coaches.html" class="interactive-el text-nexus-cyan drop-shadow-[0_0_8px_rgba(102,252,241,0.8)]">Vanguard</a></li>
+                <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">Grid</a></li>
+                <li><a href="pricing.html" class="interactive-el hover:text-nexus-cyan transition-colors">Upgrades</a></li>
+                <li><a href="calculator.html" class="interactive-el hover:text-nexus-cyan transition-colors">Scanners</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="interactive-el hidden md:inline-block bg-nexus-orange text-white font-heading text-xs uppercase px-6 py-2 clip-btn hover:bg-white hover:text-nexus-orange transition-colors shadow-neon-orange font-bold">
+                    Uplink
+                </a>
+                <button id="mobile-menu-btn" class="interactive-el lg:hidden text-nexus-cyan text-2xl"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-nexus-bg/95 backdrop-blur-lg z-[60] flex flex-col items-center justify-center transform translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-8 right-8 text-nexus-cyan text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <ul class="flex flex-col gap-8 font-heading text-2xl text-center uppercase tracking-widest">
+            <li><a href="index.html" class="text-white hover:text-nexus-cyan">Mainframe</a></li>
+            <li><a href="about.html" class="text-white hover:text-nexus-cyan">Lore</a></li>
+            <li><a href="training.html" class="text-white hover:text-nexus-cyan">Skills</a></li>
+            <li><a href="coaches.html" class="text-nexus-cyan">Vanguard</a></li>
+            <li><a href="schedule.html" class="text-white hover:text-nexus-cyan">Grid</a></li>
+            <li><a href="pricing.html" class="text-white hover:text-nexus-cyan">Upgrades</a></li>
+            <li><a href="calculator.html" class="text-white hover:text-nexus-cyan">Scanners</a></li>
+            <li><a href="contact.html" class="text-nexus-orange">Uplink</a></li>
+        </ul>
+    </div>
+
+    <header class="relative pt-40 pb-20 px-6 border-b border-nexus-panel overflow-hidden">
+        <div class="absolute right-0 top-0 h-full w-1/3 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')] opacity-20 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto reveal relative z-10">
+            <div class="inline-block border border-nexus-cyan text-nexus-cyan font-heading text-[10px] px-3 py-1 mb-4 uppercase tracking-widest">
+                // DATABASE: PERSONNEL_ROSTER
+            </div>
+            <h1 class="font-heading text-5xl md:text-7xl font-black text-white mb-6 uppercase tracking-tighter">
+                THE <span class="text-nexus-cyan glitch-text">VANGUARD.</span>
+            </h1>
+            <p class="font-body text-xl text-nexus-gray max-w-2xl leading-relaxed border-l-2 border-nexus-teal pl-4">
+                Access the profiles of our elite operators. Certified biomechanical engineers deployed to optimize your physical matrix.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-20 bg-nexus-bg relative z-10 border-b border-nexus-panel">
+        <div class="max-w-4xl mx-auto px-6 text-center reveal">
+            <p class="font-heading text-lg md:text-2xl font-light leading-relaxed text-nexus-gray">
+                "We do not employ rep-counters. If an operator cannot explain the physiological pathway of the protocol they assigned, they do not belong in the Nexus."
+            </p>
+        </div>
+    </section>
+
+    <section class="py-12 bg-nexus-panel border-b border-nexus-teal/30 sticky top-0 z-40 bg-opacity-95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="font-heading text-sm text-white uppercase tracking-widest hidden md:block">
+                <i class="fa-solid fa-users-viewfinder text-nexus-cyan mr-2"></i> SORT_ROSTER
+            </div>
+            
+            <div class="flex gap-8 overflow-x-auto no-scrollbar font-heading text-sm tracking-widest">
+                <button onclick="filterOperators('all')" id="btn-all" class="filter-btn active interactive-el text-white">ALL_OPS</button>
+                <button onclick="filterOperators('tank')" id="btn-tank" class="filter-btn interactive-el text-nexus-cyan">TANK_CLASS</button>
+                <button onclick="filterOperators('striker')" id="btn-striker" class="filter-btn interactive-el text-nexus-orange">STRIKER_CLASS</button>
+                <button onclick="filterOperators('monk')" id="btn-monk" class="filter-btn interactive-el text-white">MONK_CLASS</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] min-h-screen">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 lg:grid-cols-4 gap-8" id="operator-grid">
+            
+            <div class="operator-card active interactive-el group relative cursor-pointer" data-class="tank"
+                 onclick="openDossier('TARIQ RAHMAN', 'TANK CLASS // STRENGTH', 'OP_01', 95, 40, 60, 85, 'Master of the Iron Grid. Tariq approaches strength training mathematically. Utilizing conjugate methodology and progressive overload, he builds unbreakable physical armor for his clients.', 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=600', 'nexus-cyan', 'NSCA-CSCS, IPF Coach')">
+                <div class="clip-operator border-2 border-nexus-teal bg-nexus-panel overflow-hidden relative group-hover:border-nexus-cyan transition-colors h-[400px]">
+                    <div class="absolute top-0 right-0 bg-nexus-cyan text-nexus-bg font-heading text-[10px] font-bold px-3 py-1 z-10">LVL 42</div>
+                    <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=600" class="w-full h-[250px] object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500">
+                    <div class="p-6 relative z-10 bg-gradient-to-t from-nexus-panel via-nexus-panel to-transparent -mt-10 pt-12">
+                        <h3 class="font-heading text-xl text-white uppercase mb-1">Tariq R.</h3>
+                        <p class="font-body text-xs text-nexus-cyan uppercase tracking-widest font-bold">Tank Operator</p>
+                        <div class="mt-4 border-t border-nexus-gray/20 pt-4 flex justify-between items-center text-nexus-gray font-heading text-[10px]">
+                            <span>> VIEW_DOSSIER</span>
+                            <i class="fa-solid fa-chevron-right text-nexus-cyan group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="operator-card active interactive-el group relative cursor-pointer" data-class="striker"
+                 onclick="openDossier('SAMIRA KHAN', 'STRIKER CLASS // COMBAT', 'OP_02', 65, 90, 85, 75, 'Lead operator for the Dhanmondi Stealth Zone. Samira specializes in high-output metabolic conditioning and striking mechanics. She builds endurance engines that do not quit.', 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600', 'nexus-orange', 'EXOS-XPS, Muay Thai Kru')">
+                <div class="clip-operator border-2 border-nexus-orange/50 bg-nexus-panel overflow-hidden relative group-hover:border-nexus-orange transition-colors h-[400px] shadow-neon-orange">
+                    <div class="absolute top-0 right-0 bg-nexus-orange text-white font-heading text-[10px] font-bold px-3 py-1 z-10">LVL 38</div>
+                    <div class="absolute top-8 right-0 bg-nexus-bg border-l border-b border-nexus-orange text-nexus-orange font-heading text-[8px] font-bold px-2 py-1 z-10 uppercase">Stealth Lead</div>
+                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600" class="w-full h-[250px] object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500">
+                    <div class="p-6 relative z-10 bg-gradient-to-t from-nexus-panel via-nexus-panel to-transparent -mt-10 pt-12">
+                        <h3 class="font-heading text-xl text-white uppercase mb-1">Samira K.</h3>
+                        <p class="font-body text-xs text-nexus-orange uppercase tracking-widest font-bold">Striker Operator</p>
+                        <div class="mt-4 border-t border-nexus-gray/20 pt-4 flex justify-between items-center text-nexus-gray font-heading text-[10px]">
+                            <span>> VIEW_DOSSIER</span>
+                            <i class="fa-solid fa-chevron-right text-nexus-orange group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="operator-card active interactive-el group relative cursor-pointer" data-class="monk"
+                 onclick="openDossier('DR. ARAFAT ALI', 'MONK CLASS // RECOVERY', 'OP_03', 40, 70, 60, 98, 'Doctor of Physical Therapy and biomechanics hacker. Arafat decodes movement dysfunctions caused by corporate desk labor and implements patches to restore perfect joint mobility.', 'https://images.unsplash.com/photo-1611506109963-0d39e2dc11dc?q=80&w=600', 'white', 'DPT, FRC Mobility Spec')">
+                <div class="clip-operator border-2 border-white/30 bg-nexus-panel overflow-hidden relative group-hover:border-white transition-colors h-[400px]">
+                    <div class="absolute top-0 right-0 bg-white text-nexus-bg font-heading text-[10px] font-bold px-3 py-1 z-10">LVL 50</div>
+                    <img src="https://images.unsplash.com/photo-1611506109963-0d39e2dc11dc?q=80&w=600" class="w-full h-[250px] object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500">
+                    <div class="p-6 relative z-10 bg-gradient-to-t from-nexus-panel via-nexus-panel to-transparent -mt-10 pt-12">
+                        <h3 class="font-heading text-xl text-white uppercase mb-1">Arafat A.</h3>
+                        <p class="font-body text-xs text-white uppercase tracking-widest font-bold">Monk Operator</p>
+                        <div class="mt-4 border-t border-nexus-gray/20 pt-4 flex justify-between items-center text-nexus-gray font-heading text-[10px]">
+                            <span>> VIEW_DOSSIER</span>
+                            <i class="fa-solid fa-chevron-right text-white group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="operator-card active interactive-el group relative cursor-pointer" data-class="striker"
+                 onclick="openDossier('ZAYAN M.', 'HYBRID // METABOLIC', 'OP_04', 80, 70, 85, 80, 'The architect of the metabolic burn. Zayan blends heavy resistance with high-output cardio to strip lipids and forge a highly aesthetic, functional chassis.', 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=600', 'nexus-orange', 'ISSA Elite, Precision Nutrition')">
+                <div class="clip-operator border-2 border-nexus-orange/50 bg-nexus-panel overflow-hidden relative group-hover:border-nexus-orange transition-colors h-[400px]">
+                    <div class="absolute top-0 right-0 bg-nexus-orange text-white font-heading text-[10px] font-bold px-3 py-1 z-10">LVL 35</div>
+                    <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=600" class="w-full h-[250px] object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500">
+                    <div class="p-6 relative z-10 bg-gradient-to-t from-nexus-panel via-nexus-panel to-transparent -mt-10 pt-12">
+                        <h3 class="font-heading text-xl text-white uppercase mb-1">Zayan M.</h3>
+                        <p class="font-body text-xs text-nexus-orange uppercase tracking-widest font-bold">Striker Operator</p>
+                        <div class="mt-4 border-t border-nexus-gray/20 pt-4 flex justify-between items-center text-nexus-gray font-heading text-[10px]">
+                            <span>> VIEW_DOSSIER</span>
+                            <i class="fa-solid fa-chevron-right text-nexus-orange group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div id="dossier-modal" class="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-6">
+        <div class="absolute inset-0 bg-nexus-bg/90" onclick="closeDossier()"></div>
+        
+        <div class="dossier-content relative w-full max-w-5xl bg-nexus-panel border-4 border-nexus-cyan shadow-neon-cyan flex flex-col md:flex-row clip-angled overflow-hidden">
+            <button onclick="closeDossier()" class="absolute top-4 right-4 text-nexus-gray hover:text-white text-2xl z-20 interactive-el">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="w-full md:w-2/5 relative h-64 md:h-auto border-r-0 md:border-r-2 border-nexus-teal/30">
+                <img id="mod-img" src="" class="w-full h-full object-cover grayscale">
+                <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-nexus-panel to-transparent"></div>
+                <div class="absolute bottom-6 left-6 z-10">
+                    <span id="mod-id" class="bg-nexus-bg text-nexus-gray border border-nexus-gray/50 px-2 py-1 font-heading text-[10px] tracking-widest">OP_ID</span>
+                </div>
+            </div>
+
+            <div class="w-full md:w-3/5 p-6 md:p-10 relative z-10 bg-nexus-panel">
+                <p id="mod-class" class="font-body text-xs uppercase tracking-widest text-nexus-cyan mb-2">CLASS // ROLE</p>
+                <h2 id="mod-name" class="font-heading text-4xl md:text-5xl text-white uppercase tracking-tighter mb-6">NAME</h2>
+                
+                <div class="bg-nexus-bg border border-nexus-teal/30 p-4 mb-6">
+                    <p class="font-heading text-[10px] text-nexus-gray uppercase tracking-widest mb-2 border-b border-nexus-teal/30 pb-1">Equipped Perks (Certs)</p>
+                    <p id="mod-certs" class="font-body text-sm text-nexus-cyan font-bold tracking-wide">CERTIFICATIONS</p>
+                </div>
+
+                <p id="mod-bio" class="font-body text-sm text-nexus-gray leading-relaxed mb-8 border-l-2 border-nexus-teal pl-4">
+                    Bio data goes here.
+                </p>
+
+                <div class="space-y-4 mb-10">
+                    <h4 class="font-heading text-xs text-white uppercase tracking-widest">> Base Attributes</h4>
+                    
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-[10px] uppercase text-nexus-gray w-12 text-right">STR</span>
+                        <div class="flex-grow bg-nexus-bg h-2 relative border border-nexus-teal/20"><div id="mod-str" class="absolute left-0 top-0 h-full bg-nexus-cyan stat-bar-fill"></div></div>
+                        <span id="val-str" class="font-heading text-xs text-nexus-cyan w-8">0</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-[10px] uppercase text-nexus-gray w-12 text-right">AGI</span>
+                        <div class="flex-grow bg-nexus-bg h-2 relative border border-nexus-teal/20"><div id="mod-agi" class="absolute left-0 top-0 h-full bg-nexus-orange stat-bar-fill"></div></div>
+                        <span id="val-agi" class="font-heading text-xs text-nexus-orange w-8">0</span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-[10px] uppercase text-nexus-gray w-12 text-right">END</span>
+                        <div class="flex-grow bg-nexus-bg h-2 relative border border-nexus-teal/20"><div id="mod-end" class="absolute left-0 top-0 h-full bg-white stat-bar-fill"></div></div>
+                        <span id="val-end" class="font-heading text-xs text-white w-8">0</span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-[10px] uppercase text-nexus-gray w-12 text-right">INT</span>
+                        <div class="flex-grow bg-nexus-bg h-2 relative border border-nexus-teal/20"><div id="mod-int" class="absolute left-0 top-0 h-full bg-[#8B5CF6] stat-bar-fill"></div></div>
+                        <span id="val-int" class="font-heading text-xs text-[#8B5CF6] w-8">0</span>
+                    </div>
+                </div>
+
+                <a href="#request-deployment" onclick="closeDossier()" class="interactive-el inline-block bg-nexus-cyan text-nexus-bg font-heading font-bold text-xs uppercase px-8 py-3 clip-btn hover:bg-white transition-colors shadow-neon-cyan">
+                    Request Deployment
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <section class="py-24 bg-nexus-bg border-y border-nexus-panel relative">
+        <div class="absolute right-0 top-1/2 transform -translate-y-1/2 w-1 h-32 bg-nexus-orange shadow-neon-orange"></div>
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center reveal">
+            <div>
+                <div class="inline-flex items-center gap-2 border border-nexus-orange text-nexus-orange font-heading text-[10px] uppercase px-3 py-1 mb-4 shadow-neon-orange">
+                    <i class="fa-solid fa-eye-slash"></i> Stealth Protocol
+                </div>
+                <h2 class="font-heading text-3xl md:text-4xl text-white uppercase mb-6">Female Vanguard <span class="text-nexus-orange">Division.</span></h2>
+                <p class="font-body text-lg text-nexus-gray leading-relaxed mb-6">
+                    Iron-Nexus understands the parameters of the Dhaka environment. Our Dhanmondi Hub contains a biometrically sealed 'Stealth Zone' dedicated entirely to female operators and players.
+                </p>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                    This sector is commanded exclusively by female Vanguard Ops who specialize in female physiology, pre/post-natal recovery, and high-intensity metabolic striking. Zero compromises on privacy. Zero compromises on output.
+                </p>
+            </div>
+            <div class="flex gap-4 justify-center md:justify-end">
+                <div class="border-2 border-nexus-orange p-1 clip-angled shadow-neon-orange bg-nexus-panel">
+                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=300" class="w-40 h-40 md:w-56 md:h-56 object-cover grayscale opacity-80">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-panel">
+        <div class="max-w-5xl mx-auto px-6 text-center reveal">
+            <h2 class="font-heading text-3xl text-white uppercase mb-4">> Base Attribute <span class="text-nexus-cyan">Requirements</span></h2>
+            <p class="font-body text-nexus-gray mb-12 max-w-2xl mx-auto">No operator enters the Nexus without verifying their baseline intellect. All coaches hold verified global certifications to ensure mechanical safety and data integrity.</p>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="border border-nexus-teal/30 bg-nexus-bg px-6 py-4 flex items-center gap-4">
+                    <i class="fa-solid fa-shield-halved text-nexus-cyan text-2xl"></i>
+                    <div class="text-left">
+                        <p class="font-heading text-white">NSCA-CSCS</p>
+                        <p class="font-body text-[10px] text-nexus-gray uppercase tracking-widest">Strength Protocol</p>
+                    </div>
+                </div>
+                <div class="border border-nexus-teal/30 bg-nexus-bg px-6 py-4 flex items-center gap-4">
+                    <i class="fa-solid fa-bolt text-nexus-orange text-2xl"></i>
+                    <div class="text-left">
+                        <p class="font-heading text-white">EXOS-XPS</p>
+                        <p class="font-body text-[10px] text-nexus-gray uppercase tracking-widest">Performance Protocol</p>
+                    </div>
+                </div>
+                <div class="border border-nexus-teal/30 bg-nexus-bg px-6 py-4 flex items-center gap-4">
+                    <i class="fa-solid fa-yin-yang text-white text-2xl"></i>
+                    <div class="text-left">
+                        <p class="font-heading text-white">FRCms</p>
+                        <p class="font-body text-[10px] text-nexus-gray uppercase tracking-widest">Mobility Protocol</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] relative">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center reveal">
+            <div class="order-2 md:order-1 border-4 border-nexus-cyan p-6 md:p-10 bg-nexus-bg shadow-neon-cyan clip-angled">
+                <h3 class="font-heading text-2xl text-white uppercase mb-6 border-b border-nexus-teal/30 pb-2">Loadout Included:</h3>
+                <ul class="space-y-4 font-body text-nexus-gray text-sm">
+                    <li class="flex items-start gap-3"><span class="text-nexus-cyan">></span> Base Chassis Assessment (InBody Scan)</li>
+                    <li class="flex items-start gap-3"><span class="text-nexus-cyan">></span> Custom Nutritional Math (Macro Targeting)</li>
+                    <li class="flex items-start gap-3"><span class="text-nexus-cyan">></span> Form Correction via Video Telemetry</li>
+                    <li class="flex items-start gap-3"><span class="text-nexus-cyan">></span> Direct WhatsApp Uplink to Operator</li>
+                </ul>
+            </div>
+            <div class="order-1 md:order-2">
+                <h2 class="font-heading text-4xl text-white uppercase mb-6">Solo <span class="text-nexus-cyan">Deployment.</span></h2>
+                <p class="font-body text-lg text-nexus-gray leading-relaxed mb-6">
+                    Need maximum progression? Override the group matrices and book an operator for a Solo Deployment. 1-on-1 coaching designed to hack your specific physiological weaknesses and turn them into armor.
+                </p>
+                <a href="#request-deployment" class="interactive-el font-heading text-sm text-nexus-cyan hover:text-white uppercase tracking-widest border-b border-nexus-cyan pb-1 transition-colors">Initialize Solo Quest ></a>
+            </div>
+        </div>
+    </section>
+
+    <section id="request-deployment" class="py-32 bg-nexus-panel border-t border-nexus-teal/30">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-20 reveal">
+            
+            <div>
+                <h2 class="font-heading text-3xl text-white uppercase mb-6"><i class="fa-solid fa-satellite-dish text-nexus-orange mr-3"></i> Guild Recruitment</h2>
+                <p class="font-body text-lg text-nexus-gray leading-relaxed mb-6">
+                    Iron-Nexus is actively expanding the Vanguard across Dhaka. If you hold legitimate certifications, reject 'bro-science', and treat fitness as biological engineering, submit your data packet.
+                </p>
+                <a href="mailto:careers@ironnexus.bd" class="inline-block border border-nexus-orange text-nexus-orange font-heading text-xs font-bold uppercase px-6 py-3 hover:bg-nexus-orange hover:text-white transition-all shadow-neon-orange clip-btn interactive-el">
+                    Upload CV Terminal
+                </a>
+            </div>
+
+            <div class="bg-nexus-bg border border-nexus-cyan p-8 md:p-12 shadow-neon-cyan relative">
+                <div class="absolute -top-4 right-4 bg-nexus-cyan text-nexus-bg font-heading text-[10px] px-3 py-1 font-bold uppercase">SECURE_LINK</div>
+                <h3 class="font-heading text-2xl text-white uppercase mb-2">Request <span class="text-nexus-cyan">Deployment</span></h3>
+                <p class="font-body text-sm text-nexus-gray mb-8">Send an alignment ping to a specific operator.</p>
+                
+                <form id="deployment-form" class="space-y-6 relative">
+                    <div id="form-loader" class="hidden absolute inset-0 bg-nexus-bg/95 z-20 flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-spinner text-4xl text-nexus-cyan animate-spin mb-4"></i>
+                        <p class="font-heading text-xs text-nexus-cyan uppercase tracking-widest">Routing Request...</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" required class="cyber-input interactive-el" placeholder="Player Alias (Name)">
+                        <input type="tel" required class="cyber-input interactive-el" placeholder="Comms Link (Phone)">
+                    </div>
+                    <select required class="cyber-input interactive-el appearance-none text-nexus-gray">
+                        <option value="" disabled selected>Select Target Operator</option>
+                        <option>Tariq R. (Tank / Gulshan)</option>
+                        <option>Samira K. (Striker / Stealth Zone)</option>
+                        <option>Dr. Arafat (Monk / Banani)</option>
+                        <option>Zayan M. (Hybrid / Gulshan)</option>
+                        <option>Assign Me Best Fit</option>
+                    </select>
+                    <textarea rows="3" class="cyber-input interactive-el resize-none" placeholder="Describe your current physical debuffs (injuries/goals)..."></textarea>
+                    
+                    <button type="submit" class="interactive-el w-full bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase py-4 clip-btn hover:bg-white transition-all shadow-neon-cyan mt-4 tracking-widest">
+                        Ping Operator
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="bg-[#050608] border-t-2 border-nexus-cyan pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-1">
+                <a href="index.html" class="interactive-el font-heading text-3xl font-black text-white tracking-wider flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                    NEXUS
+                </a>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-6">
+                    Cybernetic Fitness Hub.<br>Upgrade your physical avatar in Dhaka's premier data-driven facility.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-cyan uppercase tracking-widest mb-6">Database</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Lore</a></li>
+                    <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Skill Trees</a></li>
+                    <li><a href="coaches.html" class="interactive-el text-nexus-cyan">> Vanguard</a></li>
+                    <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Grid</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-6">Hardware</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="pricing.html" class="interactive-el hover:text-nexus-orange transition-colors">> Upgrades (Pricing)</a></li>
+                    <li><a href="calculator.html" class="interactive-el hover:text-nexus-orange transition-colors">> Bio-Scanners</a></li>
+                    <li><a href="contact.html" class="interactive-el hover:text-nexus-orange transition-colors">> Uplink</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading text-sm text-white uppercase tracking-widest mb-6">Coordinates</h4>
+                <address class="not-italic font-body text-sm text-nexus-gray space-y-2">
+                    <p>Level 5, Cyberspace Tower</p>
+                    <p>Gulshan Avenue</p>
+                    <p>Dhaka 1212, BD</p>
+                    <p class="mt-4 pt-4 border-t border-nexus-panel"><a href="tel:+8801711000000" class="interactive-el text-nexus-cyan hover:text-white transition-colors">> SYS_PING: +880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 border-t border-nexus-panel pt-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+            <p class="font-body text-xs text-nexus-gray uppercase tracking-widest">&copy; 2026 IRON-NEXUS BD. ALL RIGHTS RESERVED.</p>
+            <div class="font-body text-xs text-nexus-gray uppercase tracking-widest flex gap-4">
+                <span class="text-green-500"><i class="fa-solid fa-circle-check text-[8px] align-middle"></i> SECURE_CONNECTION</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-nexus-panel border-l-4 border-nexus-cyan px-6 py-4 transform translate-x-[150%] transition-transform duration-300 z-[200] shadow-neon-cyan flex items-center gap-4">
+        <i class="fa-solid fa-check text-nexus-cyan text-xl"></i>
+        <div>
+            <p class="font-heading text-sm text-white uppercase tracking-widest">Ping Sent</p>
+            <p class="font-body text-xs text-nexus-gray uppercase">Operator will contact you.</p>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        const interactives = document.querySelectorAll('.interactive-el, a, button, input, select, textarea');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Bootloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 700);
+            }, 1500);
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
+        closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2'); nav.classList.remove('pt-4');
+            } else {
+                nav.classList.remove('py-2'); nav.classList.add('pt-4');
+            }
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // Operator Filtering
+        function filterOperators(faction) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.id === `btn-${faction}`) btn.classList.add('active');
+            });
+
+            const cards = document.querySelectorAll('.operator-card');
+            cards.forEach(card => {
+                card.style.animation = 'none';
+                card.offsetHeight; /* reflow */
+                card.style.animation = null;
+
+                if (faction === 'all' || card.getAttribute('data-class') === faction) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        // Tactical Dossier Logic (Modal & Bar Animation)
+        const modal = document.getElementById('dossier-modal');
+        function openDossier(name, cls, id, str, agi, end, int, bio, img, colorClass, certs) {
+            // Text population
+            document.getElementById('mod-name').innerText = name;
+            document.getElementById('mod-class').innerText = cls;
+            document.getElementById('mod-class').className = `font-body text-xs uppercase tracking-widest mb-2 text-${colorClass}`;
+            document.getElementById('mod-id').innerText = id;
+            document.getElementById('mod-bio').innerText = bio;
+            document.getElementById('mod-img').src = img;
+            document.getElementById('mod-certs').innerText = certs;
+
+            // Border color update
+            const modalContent = document.querySelector('.dossier-content');
+            modalContent.className = `dossier-content relative w-full max-w-5xl bg-nexus-panel border-4 flex flex-col md:flex-row clip-angled overflow-hidden border-${colorClass}`;
+            if(colorClass === 'nexus-cyan') modalContent.classList.add('shadow-neon-cyan');
+            if(colorClass === 'nexus-orange') modalContent.classList.add('shadow-neon-orange');
+
+            // Open Modal
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Reset Bars
+            document.querySelectorAll('.stat-bar-fill').forEach(bar => bar.style.width = '0%');
+            document.querySelectorAll('[id^="val-"]').forEach(val => val.innerText = '0');
+
+            // Animate Bars
+            setTimeout(() => {
+                document.getElementById('mod-str').style.width = str + '%';
+                document.getElementById('val-str').innerText = str;
+                
+                document.getElementById('mod-agi').style.width = agi + '%';
+                document.getElementById('val-agi').innerText = agi;
+                
+                document.getElementById('mod-end').style.width = end + '%';
+                document.getElementById('val-end').innerText = end;
+                
+                document.getElementById('mod-int').style.width = int + '%';
+                document.getElementById('val-int').innerText = int;
+            }, 300);
+        }
+
+        function closeDossier() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Lead Form Submit
+        document.getElementById('deployment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loader = document.getElementById('form-loader');
+            const toast = document.getElementById('toast');
+            
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                this.reset();
+                toast.classList.remove('translate-x-[150%]');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-[150%]');
+                }, 4000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

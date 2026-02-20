@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrades | IRON-NEXUS Pricing</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0B0C10',
+                            panel: '#1F2833',
+                            cyan: '#66FCF1',
+                            teal: '#45A29E',
+                            orange: '#FF4500',
+                            gray: '#C5C6C7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(102, 252, 241, 0.5), 0 0 20px rgba(102, 252, 241, 0.3)',
+                        'neon-orange': '0 0 10px rgba(255, 69, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.3)',
+                    },
+                    animation: {
+                        'scanline': 'scanline 6s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0B0C10; color: #C5C6C7; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: #0B0C10; }
+        ::-webkit-scrollbar-thumb { background: #45A29E; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+        /* Cyberpunk Clip Paths */
+        .clip-angled { clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
+        .clip-btn { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .clip-nav { clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
+
+        /* Glitch Effect */
+        .glitch-text {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1; text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        .hover-glitch:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1; text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-10deg); }
+            40% { transform: skew(10deg); }
+            60% { transform: skew(-5deg); }
+            80% { transform: skew(5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; pointer-events: none; z-index: 50; opacity: 0.4;
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            border: 2px solid #bFFF00; border-radius: 0; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        #custom-cursor.hovering { width: 40px; height: 40px; background-color: #66FCF1; border-radius: 50%; }
+
+        /* Form Inputs */
+        .cyber-input {
+            background: rgba(31, 40, 51, 0.6); border: 1px solid #45A29E; color: #66FCF1;
+            padding: 1rem; width: 100%; outline: none; transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-input:focus { border-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.3); background: rgba(31, 40, 51, 0.9); }
+
+        /* Toggle Controls */
+        .toggle-btn { color: #C5C6C7; transition: all 0.3s; }
+        .toggle-btn.active { color: #0B0C10; background-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.5); }
+    </style>
+</head>
+<body class="font-body selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <div class="scanlines"></div>
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-nexus-bg z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="font-heading text-4xl text-nexus-cyan font-bold mb-4 glitch-text tracking-widest">IRON-NEXUS</div>
+        <div class="w-64 h-1 bg-nexus-panel mt-4 overflow-hidden relative">
+            <div class="absolute left-0 top-0 h-full bg-nexus-cyan animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%; animation: loadBar 1.5s forwards;"></div>
+        </div>
+        <p class="font-body text-nexus-gray mt-2 text-sm uppercase tracking-widest">Verifying License Keys...</p>
+    </div>
+    <style>@keyframes loadBar { 0% { width: 0; } 100% { width: 100%; } }</style>
+
+    <nav class="fixed top-0 w-full z-50 px-4 pt-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto bg-nexus-panel/90 backdrop-blur-md border-b-2 border-nexus-cyan clip-nav flex justify-between items-center px-8 py-4 shadow-neon-cyan">
+            <a href="index.html" class="interactive-el font-heading text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                IRON<span class="text-nexus-cyan">-</span>NEXUS
+            </a>
+            
+            <ul class="hidden lg:flex gap-8 font-heading text-sm text-nexus-gray uppercase tracking-widest">
+                <li><a href="index.html" class="interactive-el hover:text-nexus-cyan transition-colors">Mainframe</a></li>
+                <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">Lore</a></li>
+                <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">Skills</a></li>
+                <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">Vanguard</a></li>
+                <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">Grid</a></li>
+                <li><a href="pricing.html" class="interactive-el text-nexus-cyan drop-shadow-[0_0_8px_rgba(102,252,241,0.8)]">Upgrades</a></li>
+                <li><a href="calculator.html" class="interactive-el hover:text-nexus-cyan transition-colors">Scanners</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="interactive-el hidden md:inline-block bg-nexus-orange text-white font-heading text-xs uppercase px-6 py-2 clip-btn hover:bg-white hover:text-nexus-orange transition-colors shadow-neon-orange font-bold">
+                    Uplink
+                </a>
+                <button id="mobile-menu-btn" class="interactive-el lg:hidden text-nexus-cyan text-2xl"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-nexus-bg/95 backdrop-blur-lg z-[60] flex flex-col items-center justify-center transform translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-8 right-8 text-nexus-cyan text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <ul class="flex flex-col gap-8 font-heading text-2xl text-center uppercase tracking-widest">
+            <li><a href="index.html" class="text-white hover:text-nexus-cyan">Mainframe</a></li>
+            <li><a href="about.html" class="text-white hover:text-nexus-cyan">Lore</a></li>
+            <li><a href="training.html" class="text-white hover:text-nexus-cyan">Skills</a></li>
+            <li><a href="coaches.html" class="text-white hover:text-nexus-cyan">Vanguard</a></li>
+            <li><a href="schedule.html" class="text-white hover:text-nexus-cyan">Grid</a></li>
+            <li><a href="pricing.html" class="text-nexus-cyan">Upgrades</a></li>
+            <li><a href="calculator.html" class="text-white hover:text-nexus-cyan">Scanners</a></li>
+            <li><a href="contact.html" class="text-nexus-orange">Uplink</a></li>
+        </ul>
+    </div>
+
+    <header class="relative pt-40 pb-20 px-6 border-b border-nexus-panel overflow-hidden">
+        <div class="absolute left-1/2 top-0 transform -translate-x-1/2 w-full h-full bg-[radial-gradient(ellipse_at_top,rgba(102,252,241,0.1)_0%,transparent_70%)] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto reveal relative z-10 text-center">
+            <div class="inline-block border border-nexus-cyan text-nexus-cyan font-heading text-[10px] px-3 py-1 mb-4 uppercase tracking-widest shadow-neon-cyan bg-nexus-cyan/10">
+                // SYSTEM_STORE // LICENSES
+            </div>
+            <h1 class="font-heading text-5xl md:text-7xl font-black text-white mb-6 uppercase tracking-tighter">
+                HARDWARE <span class="text-transparent bg-clip-text bg-gradient-to-r from-nexus-cyan to-nexus-teal hover-glitch">UPGRADES.</span>
+            </h1>
+            <p class="font-body text-xl text-nexus-gray max-w-2xl mx-auto leading-relaxed">
+                Unlock your access protocols. We operate on a transparent BDT tariff system. No hidden administrative bloat. Zero maintenance fees.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-8 bg-nexus-panel border-b border-nexus-teal/30 sticky top-0 z-40 bg-opacity-95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-center items-center gap-6">
+            <span class="font-heading text-sm text-white uppercase tracking-widest hidden md:block opacity-50">
+                > SELECT_BILLING_CYCLE:
+            </span>
+            
+            <div class="bg-nexus-bg border border-nexus-gray/30 p-1 clip-btn flex">
+                <button onclick="switchCycle('monthly')" id="cycle-monthly" class="toggle-btn active interactive-el font-heading text-xs md:text-sm font-bold uppercase tracking-widest px-8 py-3 clip-btn">
+                    Lunar (Monthly)
+                </button>
+                <button onclick="switchCycle('annual')" id="cycle-annual" class="toggle-btn interactive-el font-heading text-xs md:text-sm font-bold uppercase tracking-widest px-8 py-3 clip-btn flex items-center gap-2">
+                    Solar (Annual) <span class="bg-nexus-orange text-nexus-bg px-2 py-0.5 text-[10px] shadow-neon-orange">SAVE 20%</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] relative z-10">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-3 gap-8">
+            
+            <div class="bg-nexus-panel border-2 border-nexus-gray p-8 clip-angled flex flex-col interactive-el group hover:border-nexus-cyan transition-colors reveal">
+                <p class="font-heading text-[10px] text-nexus-gray uppercase tracking-widest mb-4">> TIER_01</p>
+                <h3 class="font-heading text-3xl text-white uppercase mb-2">Base License</h3>
+                <p class="font-body text-nexus-gray text-sm mb-6 h-10">Access to Iron Grid and Metabolic hardware for solo grinding.</p>
+                
+                <div class="mb-8 border-b border-nexus-gray/20 pb-8">
+                    <span class="font-heading text-xl text-nexus-cyan">৳</span>
+                    <span class="font-heading text-5xl text-white font-bold price-text" data-monthly="5,000" data-annual="48,000">5,000</span>
+                    <span class="font-body text-nexus-gray text-sm uppercase tracking-widest ml-2 period-text">/ LUNAR</span>
+                </div>
+
+                <ul class="space-y-4 font-body text-sm text-nexus-gray mb-10 flex-grow">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> Universal Hardware Access</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> Standard NFC Lockers</li>
+                    <li class="flex items-center gap-3 opacity-30"><i class="fa-solid fa-xmark text-red-500"></i> Deployment Grid (Classes)</li>
+                    <li class="flex items-center gap-3 opacity-30"><i class="fa-solid fa-xmark text-red-500"></i> Cryo-Forge / Sauna</li>
+                </ul>
+
+                <a href="#payment-terminal" class="block text-center w-full bg-nexus-bg border border-nexus-gray text-white font-heading font-bold uppercase py-4 clip-btn group-hover:border-nexus-cyan group-hover:text-nexus-cyan transition-all">
+                    Initialize
+                </a>
+            </div>
+
+            <div class="bg-nexus-panel border-2 border-nexus-cyan p-8 clip-angled flex flex-col interactive-el group relative transform lg:-translate-y-6 shadow-neon-cyan reveal" style="transition-delay: 100ms;">
+                <div class="absolute top-0 right-0 bg-nexus-cyan text-nexus-bg font-heading text-[10px] font-bold px-4 py-2 uppercase">RECOMMENDED_OS</div>
+                
+                <p class="font-heading text-[10px] text-nexus-cyan uppercase tracking-widest mb-4">> TIER_02</p>
+                <h3 class="font-heading text-4xl text-nexus-cyan uppercase mb-2">Prime Directive</h3>
+                <p class="font-body text-nexus-gray text-sm mb-6 h-10">The complete KINETIC experience. Unlimited deployment protocols.</p>
+                
+                <div class="mb-8 border-b border-nexus-teal/30 pb-8 bg-nexus-bg/50 p-4 -mx-4 clip-angled">
+                    <span class="font-heading text-2xl text-nexus-cyan">৳</span>
+                    <span class="font-heading text-6xl text-white font-bold price-text" data-monthly="9,500" data-annual="91,200">9,500</span>
+                    <span class="font-body text-nexus-cyan text-sm uppercase tracking-widest ml-2 period-text">/ LUNAR</span>
+                </div>
+
+                <ul class="space-y-4 font-body text-sm text-nexus-gray mb-10 flex-grow">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-bolt text-nexus-cyan"></i> All Base Access Features</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-bolt text-nexus-cyan"></i> Unlimited Grid Deployments</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-bolt text-nexus-cyan"></i> Cryo-Forge & Infrared Sauna</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-bolt text-nexus-cyan"></i> Multi-Hub Sync (All BD Hubs)</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-bolt text-nexus-cyan"></i> 1x Monthly Bio-Scan</li>
+                </ul>
+
+                <a href="#payment-terminal" class="block text-center w-full bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase py-5 clip-btn hover:bg-white transition-all shadow-neon-cyan">
+                    Execute Override
+                </a>
+            </div>
+
+            <div class="bg-nexus-panel border-2 border-nexus-orange/50 p-8 clip-angled flex flex-col interactive-el group hover:border-nexus-orange transition-colors reveal" style="transition-delay: 200ms;">
+                <p class="font-heading text-[10px] text-nexus-orange uppercase tracking-widest mb-4">> TIER_03</p>
+                <h3 class="font-heading text-3xl text-white uppercase mb-2">God Mode</h3>
+                <p class="font-body text-nexus-gray text-sm mb-6 h-10">Elite status. Dedicated inventory, valet access, and solo Vanguard ops.</p>
+                
+                <div class="mb-8 border-b border-nexus-gray/20 pb-8">
+                    <span class="font-heading text-xl text-nexus-orange">৳</span>
+                    <span class="font-heading text-5xl text-white font-bold price-text" data-monthly="18,000" data-annual="172,800">18,000</span>
+                    <span class="font-body text-nexus-gray text-sm uppercase tracking-widest ml-2 period-text">/ LUNAR</span>
+                </div>
+
+                <ul class="space-y-4 font-body text-sm text-nexus-gray mb-10 flex-grow">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-orange"></i> All Prime Features</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-orange"></i> Private Biometric Locker</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-orange"></i> 4x 1-on-1 Vanguard Deployments</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-orange"></i> Valet Parking (Gulshan HQ)</li>
+                </ul>
+
+                <a href="#payment-terminal" class="block text-center w-full bg-nexus-bg border border-nexus-orange text-nexus-orange font-heading font-bold uppercase py-4 clip-btn group-hover:bg-nexus-orange group-hover:text-nexus-bg transition-all">
+                    Ascend
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-bg border-y border-nexus-panel">
+        <div class="max-w-6xl mx-auto px-6 reveal">
+            <h2 class="font-heading text-3xl text-white uppercase mb-12">> System Authorization <span class="text-nexus-cyan">Matrix</span></h2>
+            
+            <div class="overflow-x-auto no-scrollbar border-2 border-nexus-panel clip-angled">
+                <table class="w-full text-left bg-nexus-bg">
+                    <thead>
+                        <tr class="font-heading text-[10px] text-nexus-gray uppercase tracking-[0.2em] border-b-2 border-nexus-teal/50 bg-nexus-panel">
+                            <th class="p-6">Parameter</th>
+                            <th class="p-6 border-l border-nexus-gray/20 text-center">Base License</th>
+                            <th class="p-6 border-l border-nexus-cyan text-nexus-cyan text-center">Prime Directive</th>
+                            <th class="p-6 border-l border-nexus-orange text-nexus-orange text-center">God Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody class="font-body text-sm uppercase tracking-widest text-nexus-gray">
+                        <tr class="border-b border-nexus-panel hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">H13 HEPA Air Quality</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center"><i class="fa-solid fa-check text-nexus-gray"></i></td>
+                            <td class="p-6 border-l border-nexus-cyan text-center"><i class="fa-solid fa-check text-nexus-cyan"></i></td>
+                            <td class="p-6 border-l border-nexus-orange text-center"><i class="fa-solid fa-check text-nexus-orange"></i></td>
+                        </tr>
+                        <tr class="border-b border-nexus-panel hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">Stealth Zone Auth (Female)</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center"><i class="fa-solid fa-check text-nexus-gray"></i></td>
+                            <td class="p-6 border-l border-nexus-cyan text-center"><i class="fa-solid fa-check text-nexus-cyan"></i></td>
+                            <td class="p-6 border-l border-nexus-orange text-center"><i class="fa-solid fa-check text-nexus-orange"></i></td>
+                        </tr>
+                        <tr class="border-b border-nexus-panel hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">Grid Deployments (Classes)</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center text-xs opacity-50">DENIED</td>
+                            <td class="p-6 border-l border-nexus-cyan text-center font-bold text-white">UNLIMITED</td>
+                            <td class="p-6 border-l border-nexus-orange text-center font-bold text-white">UNLIMITED</td>
+                        </tr>
+                        <tr class="border-b border-nexus-panel hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">Cryo-Forge & Saunas</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center text-xs opacity-50">DENIED</td>
+                            <td class="p-6 border-l border-nexus-cyan text-center"><i class="fa-solid fa-check text-nexus-cyan"></i></td>
+                            <td class="p-6 border-l border-nexus-orange text-center"><i class="fa-solid fa-check text-nexus-orange"></i></td>
+                        </tr>
+                        <tr class="border-b border-nexus-panel hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">Biometric Telemetry Scan</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center font-bold text-xs">৳2,000 / SCAN</td>
+                            <td class="p-6 border-l border-nexus-cyan text-center font-bold text-white">1x / MONTH</td>
+                            <td class="p-6 border-l border-nexus-orange text-center font-bold text-white">WEEKLY</td>
+                        </tr>
+                        <tr class="hover:bg-nexus-panel transition-colors">
+                            <td class="p-6">Multi-Hub Roaming (BD)</td>
+                            <td class="p-6 border-l border-nexus-gray/20 text-center text-xs opacity-50">LOCKED</td>
+                            <td class="p-6 border-l border-nexus-cyan text-center"><i class="fa-solid fa-check text-nexus-cyan"></i></td>
+                            <td class="p-6 border-l border-nexus-orange text-center"><i class="fa-solid fa-check text-nexus-orange"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-nexus-panel">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-20 reveal">
+            
+            <div>
+                <h3 class="font-heading text-2xl text-white mb-8">> Expansion_Packs (DLC)</h3>
+                <div class="space-y-6">
+                    <div class="bg-nexus-bg border border-nexus-teal p-6 clip-angled flex justify-between items-center interactive-el hover:border-nexus-cyan transition-colors">
+                        <div>
+                            <h4 class="font-heading text-white uppercase mb-1">Nutrition Protocol</h4>
+                            <p class="font-body text-xs text-nexus-gray tracking-widest uppercase">Bespoke Macro Map</p>
+                        </div>
+                        <span class="font-heading text-xl text-nexus-cyan">৳5,000</span>
+                    </div>
+                    <div class="bg-nexus-bg border border-nexus-teal p-6 clip-angled flex justify-between items-center interactive-el hover:border-nexus-cyan transition-colors">
+                        <div>
+                            <h4 class="font-heading text-white uppercase mb-1">Vanguard 1-on-1 Override</h4>
+                            <p class="font-body text-xs text-nexus-gray tracking-widest uppercase">8x Solo Sessions</p>
+                        </div>
+                        <span class="font-heading text-xl text-nexus-cyan">৳16,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-2 border-nexus-orange p-8 md:p-10 shadow-neon-orange bg-nexus-bg relative clip-angled">
+                <div class="absolute top-0 right-0 bg-nexus-orange text-nexus-bg font-heading text-[10px] px-4 py-2 uppercase font-bold">B2B_API</div>
+                <i class="fa-solid fa-users-gear text-4xl text-nexus-orange mb-6"></i>
+                <h3 class="font-heading text-3xl text-white uppercase mb-4">Corporate <br>Guilds</h3>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-8">
+                    Low HP among your workforce decreases organizational output. Establish a Corporate Guild API with Iron-Nexus. We provide wholesale licenses for tech firms in Gulshan/Banani, complete with aggregate telemetry reporting and unified billing.
+                </p>
+                <a href="contact.html" class="inline-block bg-nexus-orange text-white font-heading text-xs font-bold px-6 py-4 uppercase hover:bg-white hover:text-nexus-orange transition-colors clip-btn interactive-el">
+                    Establish B2B Link
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-24 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] border-y border-nexus-teal/50 relative overflow-hidden">
+        <div class="absolute right-0 top-1/2 transform -translate-y-1/2 text-9xl text-nexus-panel font-heading font-black opacity-30 select-none pointer-events-none">PAUSE</div>
+        <div class="max-w-4xl mx-auto px-6 text-center reveal relative z-10">
+            <i class="fa-regular fa-circle-pause text-5xl text-nexus-cyan mb-8"></i>
+            <h2 class="font-heading text-3xl md:text-5xl text-white uppercase mb-6">System Pause <span class="text-nexus-cyan">Protocol.</span></h2>
+            <p class="font-body text-lg text-nexus-gray leading-relaxed mb-8">
+                The Dhaka server runs on a specific timeline. Whether you are initiating the Ramadan fast or deploying internationally for corporate travel, your license adapts.
+            </p>
+            <div class="bg-nexus-panel border-l-4 border-nexus-cyan p-6 inline-block text-left shadow-neon-cyan">
+                <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                    <span class="text-nexus-cyan font-heading tracking-widest uppercase text-xs block mb-2">> Solar (Annual) Accounts Only:</span>
+                    Operators holding a Solar License are granted a complimentary <strong>45-Day Freeze Override</strong> per cycle. Activate directly via the Nexus App. Zero penalty.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="payment-terminal" class="py-32 bg-nexus-bg relative">
+        <div class="max-w-4xl mx-auto px-6 reveal">
+            <div class="bg-nexus-panel border-2 border-nexus-teal p-8 md:p-14 shadow-neon-cyan relative clip-angled">
+                <div class="absolute -top-4 left-6 bg-nexus-cyan text-nexus-bg font-heading text-[10px] font-bold px-4 py-1 uppercase tracking-widest">SECURE_TRANSACTION</div>
+                
+                <div class="mb-10 border-b border-nexus-gray/20 pb-8 text-center md:text-left">
+                    <h2 class="text-3xl md:text-4xl font-heading text-white uppercase mb-2">Initialize <span class="text-nexus-cyan">Override.</span></h2>
+                    <p class="font-body text-sm text-nexus-gray">Secure your license. Admin will ping you to finalize BDT transfer.</p>
+                </div>
+
+                <form id="billing-form" class="space-y-6 relative">
+                    <div id="form-loader" class="hidden absolute inset-0 bg-nexus-panel/95 z-20 flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-terminal text-4xl text-nexus-cyan animate-pulse mb-4"></i>
+                        <p class="font-heading text-xs text-nexus-cyan uppercase tracking-widest">Handshaking Server...</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" required class="cyber-input interactive-el" placeholder="Operator Alias (Name)">
+                        <input type="tel" required class="cyber-input interactive-el" placeholder="Secure Comms (Phone)">
+                    </div>
+                    <div>
+                        <select class="cyber-input interactive-el appearance-none text-white">
+                            <option value="" disabled selected>Select License Package</option>
+                            <option>Base License (Lunar/Monthly)</option>
+                            <option>Base License (Solar/Annual)</option>
+                            <option>Prime Directive (Lunar/Monthly)</option>
+                            <option>Prime Directive (Solar/Annual)</option>
+                            <option>God Mode (Lunar/Monthly)</option>
+                            <option>God Mode (Solar/Annual)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 border border-nexus-gray/30 bg-nexus-bg">
+                        <i class="fa-solid fa-lock text-green-500 mt-1"></i>
+                        <p class="font-body text-[10px] text-nexus-gray uppercase tracking-widest leading-relaxed">
+                            Zero funds are extracted from this terminal. Clicking execute logs your intent into the mainframe. Our HQ will initiate a WhatsApp link to process your BDT payment securely.
+                        </p>
+                    </div>
+                    <button type="submit" class="interactive-el w-full bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase py-5 clip-btn hover:bg-white transition-all shadow-neon-cyan mt-4 tracking-widest text-lg">
+                        Execute Purchase Intent
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050608] border-t-2 border-nexus-cyan pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-1">
+                <a href="index.html" class="interactive-el font-heading text-3xl font-black text-white tracking-wider flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                    NEXUS
+                </a>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-6">
+                    Cybernetic Fitness Hub.<br>Upgrade your physical avatar in Dhaka's premier data-driven facility.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-cyan uppercase tracking-widest mb-6">Database</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Lore</a></li>
+                    <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Skill Trees</a></li>
+                    <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Vanguard</a></li>
+                    <li><a href="schedule.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Grid</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-6">Hardware</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="pricing.html" class="interactive-el text-nexus-orange">> Upgrades (Pricing)</a></li>
+                    <li><a href="calculator.html" class="interactive-el hover:text-nexus-orange transition-colors">> Bio-Scanners</a></li>
+                    <li><a href="contact.html" class="interactive-el hover:text-nexus-orange transition-colors">> Uplink</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading text-sm text-white uppercase tracking-widest mb-6">Coordinates</h4>
+                <address class="not-italic font-body text-sm text-nexus-gray space-y-2">
+                    <p>Level 5, Cyberspace Tower</p>
+                    <p>Gulshan Avenue</p>
+                    <p>Dhaka 1212, BD</p>
+                    <p class="mt-4 pt-4 border-t border-nexus-panel"><a href="tel:+8801711000000" class="interactive-el text-nexus-cyan hover:text-white transition-colors">> SYS_PING: +880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 border-t border-nexus-panel pt-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+            <p class="font-body text-xs text-nexus-gray uppercase tracking-widest">&copy; 2026 IRON-NEXUS BD. ALL RIGHTS RESERVED.</p>
+            <div class="font-body text-xs text-nexus-gray uppercase tracking-widest flex gap-4">
+                <span class="text-green-500"><i class="fa-solid fa-circle-check text-[8px] align-middle"></i> SECURE_CONNECTION</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-nexus-panel border-l-4 border-nexus-cyan px-6 py-4 transform translate-x-[150%] transition-transform duration-300 z-[200] shadow-neon-cyan flex items-center gap-4">
+        <i class="fa-solid fa-check text-nexus-cyan text-xl"></i>
+        <div>
+            <p class="font-heading text-sm text-white uppercase tracking-widest">Intent Logged</p>
+            <p class="font-body text-xs text-nexus-gray uppercase">Await HQ transmission.</p>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        const interactives = document.querySelectorAll('.interactive-el, a, button, input, select');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Bootloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 700);
+            }, 1500);
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
+        closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2'); nav.classList.remove('pt-4');
+            } else {
+                nav.classList.remove('py-2'); nav.classList.add('pt-4');
+            }
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // --- Pricing Toggle Engine --- //
+        function switchCycle(cycle) {
+            // Update Buttons
+            document.getElementById('cycle-monthly').classList.remove('active');
+            document.getElementById('cycle-annual').classList.remove('active');
+            document.getElementById(`cycle-${cycle}`).classList.add('active');
+
+            // Glitch and Update Text
+            const priceTexts = document.querySelectorAll('.price-text');
+            const periodTexts = document.querySelectorAll('.period-text');
+
+            priceTexts.forEach(el => {
+                // Apply glitch class
+                el.classList.add('glitch-text');
+                el.innerText = "XXXX"; // visual scramble
+                
+                setTimeout(() => {
+                    const val = el.getAttribute(`data-${cycle}`);
+                    el.innerText = val;
+                    el.classList.remove('glitch-text');
+                }, 300);
+            });
+
+            periodTexts.forEach(el => {
+                el.innerText = cycle === 'annual' ? '/ SOLAR' : '/ LUNAR';
+            });
+        }
+
+        // Lead Form Submit
+        document.getElementById('billing-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loader = document.getElementById('form-loader');
+            const toast = document.getElementById('toast');
+            
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                this.reset();
+                toast.classList.remove('translate-x-[150%]');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-[150%]');
+                }, 4000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

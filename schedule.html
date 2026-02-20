@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Grid | IRON-NEXUS</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0B0C10',
+                            panel: '#1F2833',
+                            cyan: '#66FCF1',
+                            teal: '#45A29E',
+                            orange: '#FF4500',
+                            gray: '#C5C6C7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(102, 252, 241, 0.5), 0 0 20px rgba(102, 252, 241, 0.3)',
+                        'neon-orange': '0 0 10px rgba(255, 69, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.3)',
+                        'neon-red': '0 0 10px rgba(239, 68, 68, 0.5), 0 0 20px rgba(239, 68, 68, 0.3)',
+                    },
+                    animation: {
+                        'scanline': 'scanline 6s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0B0C10; color: #C5C6C7; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: #0B0C10; }
+        ::-webkit-scrollbar-thumb { background: #45A29E; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+        /* Cyberpunk Clip Paths */
+        .clip-angled { clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
+        .clip-btn { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .clip-nav { clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
+        .clip-row { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+
+        /* Glitch Effect */
+        .glitch-text:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #66FCF1;
+            text-shadow: 2px 2px #FF4500, -2px -2px #45A29E;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-10deg); }
+            40% { transform: skew(10deg); }
+            60% { transform: skew(-5deg); }
+            80% { transform: skew(5deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; pointer-events: none; z-index: 50; opacity: 0.4;
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            border: 2px solid #bFFF00; border-radius: 0; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        #custom-cursor.hovering { width: 40px; height: 40px; background-color: #66FCF1; border-radius: 50%; }
+
+        /* Form Inputs */
+        .cyber-input {
+            background: rgba(31, 40, 51, 0.6); border: 1px solid #45A29E; color: #66FCF1;
+            padding: 1rem; width: 100%; outline: none; transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-input:focus { border-color: #66FCF1; box-shadow: 0 0 10px rgba(102, 252, 241, 0.3); background: rgba(31, 40, 51, 0.9); }
+
+        /* Grid Filters */
+        .hub-btn { opacity: 0.4; transition: all 0.3s; border-bottom: 2px solid transparent; }
+        .hub-btn.active { opacity: 1; color: #66FCF1; border-color: #66FCF1; text-shadow: 0 0 10px rgba(102,252,241,0.5); }
+        
+        .day-btn { opacity: 0.4; transition: all 0.3s; }
+        .day-btn.active { opacity: 1; background-color: #1F2833; border: 1px solid #66FCF1; color: #66FCF1; box-shadow: 0 0 10px rgba(102,252,241,0.2); }
+
+        .matrix-row { animation: bootRow 0.4s ease forwards; opacity: 0; transform: translateX(-20px); }
+        @keyframes bootRow { to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="font-body selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <div class="scanlines"></div>
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-nexus-bg z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="font-heading text-4xl text-nexus-cyan font-bold mb-4 glitch-text tracking-widest">IRON-NEXUS</div>
+        <div class="w-64 h-1 bg-nexus-panel mt-4 overflow-hidden relative">
+            <div class="absolute left-0 top-0 h-full bg-nexus-orange animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%; animation: loadBar 1.5s forwards;"></div>
+        </div>
+        <p class="font-body text-nexus-gray mt-2 text-sm uppercase tracking-widest">Initializing Deployment Radar...</p>
+    </div>
+    <style>@keyframes loadBar { 0% { width: 0; } 100% { width: 100%; } }</style>
+
+    <nav class="fixed top-0 w-full z-50 px-4 pt-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto bg-nexus-panel/90 backdrop-blur-md border-b-2 border-nexus-cyan clip-nav flex justify-between items-center px-8 py-4 shadow-neon-cyan">
+            <a href="index.html" class="interactive-el font-heading text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                IRON<span class="text-nexus-cyan">-</span>NEXUS
+            </a>
+            
+            <ul class="hidden lg:flex gap-8 font-heading text-sm text-nexus-gray uppercase tracking-widest">
+                <li><a href="index.html" class="interactive-el hover:text-nexus-cyan transition-colors">Mainframe</a></li>
+                <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">Lore</a></li>
+                <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">Skills</a></li>
+                <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">Vanguard</a></li>
+                <li><a href="schedule.html" class="interactive-el text-nexus-cyan drop-shadow-[0_0_8px_rgba(102,252,241,0.8)]">Grid</a></li>
+                <li><a href="pricing.html" class="interactive-el hover:text-nexus-cyan transition-colors">Upgrades</a></li>
+                <li><a href="calculator.html" class="interactive-el hover:text-nexus-cyan transition-colors">Scanners</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="interactive-el hidden md:inline-block bg-nexus-orange text-white font-heading text-xs uppercase px-6 py-2 clip-btn hover:bg-white hover:text-nexus-orange transition-colors shadow-neon-orange font-bold">
+                    Uplink
+                </a>
+                <button id="mobile-menu-btn" class="interactive-el lg:hidden text-nexus-cyan text-2xl"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-nexus-bg/95 backdrop-blur-lg z-[60] flex flex-col items-center justify-center transform translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-8 right-8 text-nexus-cyan text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <ul class="flex flex-col gap-8 font-heading text-2xl text-center uppercase tracking-widest">
+            <li><a href="index.html" class="text-white hover:text-nexus-cyan">Mainframe</a></li>
+            <li><a href="about.html" class="text-white hover:text-nexus-cyan">Lore</a></li>
+            <li><a href="training.html" class="text-white hover:text-nexus-cyan">Skills</a></li>
+            <li><a href="coaches.html" class="text-white hover:text-nexus-cyan">Vanguard</a></li>
+            <li><a href="schedule.html" class="text-nexus-cyan">Grid</a></li>
+            <li><a href="pricing.html" class="text-white hover:text-nexus-cyan">Upgrades</a></li>
+            <li><a href="calculator.html" class="text-white hover:text-nexus-cyan">Scanners</a></li>
+            <li><a href="contact.html" class="text-nexus-orange">Uplink</a></li>
+        </ul>
+    </div>
+
+    <header class="relative pt-40 pb-16 px-6 border-b border-nexus-panel overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(69,162,158,0.1)_0%,transparent_60%)]"></div>
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-12 reveal relative z-10">
+            <div>
+                <div class="inline-block border border-nexus-cyan text-nexus-cyan font-heading text-[10px] px-3 py-1 mb-4 uppercase tracking-widest">
+                    // DATABASE: DEPLOYMENT_RADAR
+                </div>
+                <h1 class="font-heading text-5xl md:text-6xl font-black text-white mb-2 uppercase tracking-tighter">
+                    THE <span class="text-transparent bg-clip-text bg-gradient-to-r from-nexus-cyan to-nexus-teal glitch-text inline-block">GRID.</span>
+                </h1>
+                <p class="font-body text-nexus-gray max-w-lg">
+                    Real-time visualizer for all facility operations. Filter by hub, select your day, and secure your slot before capacity reaches critical limits.
+                </p>
+            </div>
+            
+            <div class="bg-nexus-panel border border-nexus-teal p-6 clip-angled shadow-neon-cyan w-full md:w-auto min-w-[250px]">
+                <p class="font-heading text-[10px] text-nexus-gray uppercase tracking-widest border-b border-nexus-gray/20 pb-2 mb-4 flex justify-between items-center">
+                    <span>Server Status</span>
+                    <span class="text-green-500 animate-pulse"><i class="fa-solid fa-circle"></i> SYNCED</span>
+                </p>
+                <div class="flex items-center gap-4 text-white font-heading text-2xl">
+                    <i class="fa-regular fa-clock text-nexus-cyan"></i>
+                    <span id="grid-clock">00:00:00</span>
+                </div>
+                <p class="font-body text-[10px] text-nexus-gray mt-2 text-right uppercase">Dhaka Time (+06:00)</p>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-8 bg-nexus-panel border-b border-nexus-teal/30 sticky top-0 z-40 bg-opacity-95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="font-heading text-sm text-white uppercase tracking-widest hidden md:flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot text-nexus-orange"></i> TARGET_HUB:
+            </div>
+            
+            <div class="flex gap-8 overflow-x-auto no-scrollbar font-heading text-sm tracking-widest w-full md:w-auto">
+                <button onclick="setHub('gulshan')" id="hub-gulshan" class="hub-btn active interactive-el text-white pb-1 whitespace-nowrap">GULSHAN_HQ</button>
+                <button onclick="setHub('banani')" id="hub-banani" class="hub-btn interactive-el text-white pb-1 whitespace-nowrap">BANANI_SECTOR</button>
+                <button onclick="setHub('dhanmondi')" id="hub-dhanmondi" class="hub-btn interactive-el text-white pb-1 whitespace-nowrap">DHANMONDI_VAULT</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-8 bg-nexus-bg">
+        <div class="max-w-7xl mx-auto px-6 overflow-x-auto no-scrollbar">
+            <div class="flex justify-between gap-4 min-w-[800px] font-heading text-xs tracking-widest uppercase">
+                <button onclick="setDay('Sunday')" id="day-Sunday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">SUN</button>
+                <button onclick="setDay('Monday')" id="day-Monday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">MON</button>
+                <button onclick="setDay('Tuesday')" id="day-Tuesday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">TUE</button>
+                <button onclick="setDay('Wednesday')" id="day-Wednesday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">WED</button>
+                <button onclick="setDay('Thursday')" id="day-Thursday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">THU</button>
+                <button onclick="setDay('Friday')" id="day-Friday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 text-nexus-orange hover:bg-nexus-panel transition-colors">FRI</button>
+                <button onclick="setDay('Saturday')" id="day-Saturday" class="day-btn interactive-el flex-1 p-4 clip-btn border border-nexus-gray/20 hover:bg-nexus-panel transition-colors">SAT</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-12 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] min-h-[600px] relative">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-4 gap-12">
+            
+            <div class="lg:col-span-3">
+                <div class="flex justify-between items-end border-b-2 border-nexus-panel pb-4 mb-8">
+                    <h2 class="font-heading text-2xl text-white uppercase">> LIVE_FEED: <span id="display-day" class="text-nexus-cyan">MONDAY</span></h2>
+                    <span class="font-body text-[10px] uppercase text-nexus-gray tracking-widest hidden md:block">Real-time DB Pull</span>
+                </div>
+                
+                <div id="grid-container" class="space-y-4">
+                    </div>
+            </div>
+
+            <div class="lg:col-span-1 space-y-8">
+                <div class="bg-nexus-panel border border-nexus-gray/20 p-6 clip-angled">
+                    <h3 class="font-heading text-sm text-white uppercase tracking-widest border-b border-nexus-gray/20 pb-2 mb-4">Legend // Factions</h3>
+                    <ul class="space-y-4 font-body text-xs uppercase tracking-widest text-nexus-gray">
+                        <li class="flex items-center gap-3"><span class="w-3 h-3 bg-nexus-cyan clip-angled"></span> TANK (Strength)</li>
+                        <li class="flex items-center gap-3"><span class="w-3 h-3 bg-nexus-orange clip-angled shadow-neon-orange"></span> STRIKER (Metabolic)</li>
+                        <li class="flex items-center gap-3"><span class="w-3 h-3 bg-white clip-angled"></span> MONK (Recovery)</li>
+                        <li class="flex items-center gap-3"><span class="w-3 h-3 border border-nexus-orange bg-transparent clip-angled"></span> STEALTH (Female-Only)</li>
+                    </ul>
+                </div>
+
+                <div class="bg-nexus-bg border border-nexus-orange p-6 clip-angled shadow-neon-orange">
+                    <i class="fa-solid fa-triangle-exclamation text-3xl text-nexus-orange mb-4 animate-pulse"></i>
+                    <h3 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-2">Capacity Warning</h3>
+                    <p class="font-body text-sm text-nexus-gray leading-relaxed">
+                        Gulshan and Banani sectors frequently hit <strong class="text-white">MAX_LOAD</strong> during evening cycles. Secure your slot via the App to avoid lockout.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="py-4 bg-nexus-panel border-y-2 border-nexus-teal overflow-hidden flex whitespace-nowrap">
+        <div class="font-heading text-sm font-bold uppercase tracking-widest text-white animate-marquee flex items-center">
+            <span class="mx-12"><span class="text-nexus-orange">WARNING:</span> GULSHAN STRIKER MODULE (18:30) AT MAX CAPACITY</span> <i class="fa-solid fa-satellite-dish text-nexus-cyan"></i>
+            <span class="mx-12">DHANMONDI STEALTH ZONE: CLEAR</span> <i class="fa-solid fa-satellite-dish text-nexus-cyan"></i>
+            <span class="mx-12">BANANI TANK CLASS (07:00): <span class="text-nexus-cyan">2 SLOTS FREED FROM WAITLIST</span></span> <i class="fa-solid fa-satellite-dish text-nexus-cyan"></i>
+            <span class="mx-12"><span class="text-nexus-orange">WARNING:</span> GULSHAN STRIKER MODULE (18:30) AT MAX CAPACITY</span> <i class="fa-solid fa-satellite-dish text-nexus-cyan"></i>
+        </div>
+    </div>
+
+    <section class="py-32 bg-nexus-bg border-b border-nexus-panel relative">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 reveal relative z-10">
+            
+            <div class="border border-nexus-orange/50 bg-nexus-panel p-8 md:p-12 relative overflow-hidden group">
+                <div class="absolute right-0 top-0 w-32 h-32 bg-nexus-orange/10 rounded-full blur-[40px] pointer-events-none group-hover:bg-nexus-orange/20 transition-colors"></div>
+                <i class="fa-solid fa-lock text-4xl text-nexus-orange mb-6"></i>
+                <h3 class="font-heading text-2xl text-white uppercase mb-4">The 3-Minute <span class="text-nexus-orange">Air-Lock.</span></h3>
+                <p class="font-body text-nexus-gray leading-relaxed mb-6">
+                    Punctuality is a metric of discipline. The electronic doors to all deployment zones lock exactly <strong class="text-white">3 minutes</strong> after a session begins to preserve the integrity of the environment and the focus of the operators.
+                </p>
+                <div class="bg-nexus-bg border-l-2 border-nexus-orange p-3">
+                    <p class="font-heading text-[10px] text-nexus-orange uppercase tracking-widest">Dhaka Traffic Override</p>
+                    <p class="font-body text-xs text-nexus-gray">Commute buffers are your responsibility. Late entries are rejected. Slots are reassigned to the waitlist immediately.</p>
+                </div>
+            </div>
+
+            <div class="border border-nexus-teal/50 bg-nexus-panel p-8 md:p-12 relative overflow-hidden group">
+                <div class="absolute right-0 top-0 w-32 h-32 bg-nexus-cyan/10 rounded-full blur-[40px] pointer-events-none group-hover:bg-nexus-cyan/20 transition-colors"></div>
+                <i class="fa-solid fa-power-off text-4xl text-nexus-cyan mb-6"></i>
+                <h3 class="font-heading text-2xl text-white uppercase mb-4">Friday Server <span class="text-nexus-cyan">Halt.</span></h3>
+                <p class="font-body text-nexus-gray leading-relaxed mb-6">
+                    Iron-Nexus operates within the cultural parameters of Bangladesh. Every Friday, the entire network undergoes a mandatory server halt from <strong class="text-white">12:30 PM to 14:30 PM</strong> for Jumu'ah observance.
+                </p>
+                <div class="bg-nexus-bg border-l-2 border-nexus-cyan p-3">
+                    <p class="font-heading text-[10px] text-nexus-cyan uppercase tracking-widest">Maintenance Cycle</p>
+                    <p class="font-body text-xs text-nexus-gray">During this 2-hour window, physical entry is disabled while our H13 HEPA scrubbers run a maximum-capacity purge to reset the AQI.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-32 bg-nexus-panel relative overflow-hidden">
+        <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[radial-gradient(circle_at_center,rgba(102,252,241,0.05)_0%,transparent_60%)] pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto px-6 relative z-10 reveal">
+            <div class="text-center mb-12">
+                <h2 class="font-heading text-4xl text-white uppercase mb-4">Request Deployment <span class="text-nexus-cyan">Override.</span></h2>
+                <p class="font-body text-nexus-gray">Not currently an active player? Request a 1-day guest pass to enter the Grid and test our operators' mechanics firsthand.</p>
+            </div>
+
+            <div class="bg-nexus-bg border-2 border-nexus-cyan p-8 md:p-12 shadow-neon-cyan relative clip-angled">
+                
+                <div id="form-loader" class="hidden absolute inset-0 bg-nexus-bg/95 z-20 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-circle-notch text-4xl text-nexus-cyan animate-spin mb-4"></i>
+                    <p class="font-heading text-xs text-nexus-cyan uppercase tracking-widest">Executing Handshake...</p>
+                </div>
+
+                <form id="booking-form" class="space-y-6 relative">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" required class="cyber-input interactive-el" placeholder="Player Tag (Name)">
+                        <input type="tel" required class="cyber-input interactive-el" placeholder="Comms Link (Phone)">
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <select class="cyber-input interactive-el appearance-none text-nexus-gray">
+                            <option value="" disabled selected>Target Faction / Class</option>
+                            <option>Tank (Strength & Hypertrophy)</option>
+                            <option>Striker (Cardio & Metabolic)</option>
+                            <option>Monk (Mobility & Rehab)</option>
+                        </select>
+                        <input type="date" required class="cyber-input interactive-el text-nexus-gray">
+                    </div>
+                    <div class="bg-nexus-panel border border-nexus-gray/20 p-4">
+                        <p class="font-body text-[10px] text-nexus-gray uppercase tracking-widest leading-relaxed">
+                            <i class="fa-solid fa-shield-halved text-nexus-cyan mr-2"></i> Submitting this form enters your data into the queue. HQ will ping you via WhatsApp to confirm exact deployment time based on live capacity.
+                        </p>
+                    </div>
+                    <button type="submit" class="interactive-el w-full bg-nexus-cyan text-nexus-bg font-heading font-bold uppercase py-4 clip-btn hover:bg-white transition-all shadow-neon-cyan mt-4 tracking-widest text-lg">
+                        Submit Override
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050608] border-t-2 border-nexus-cyan pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-1">
+                <a href="index.html" class="interactive-el font-heading text-3xl font-black text-white tracking-wider flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-microchip text-nexus-cyan"></i> 
+                    NEXUS
+                </a>
+                <p class="font-body text-sm text-nexus-gray leading-relaxed mb-6">
+                    Cybernetic Fitness Hub.<br>Upgrade your physical avatar in Dhaka's premier data-driven facility.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="interactive-el w-10 h-10 border border-nexus-gray flex items-center justify-center text-nexus-gray hover:text-nexus-cyan hover:border-nexus-cyan transition-colors clip-btn"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-cyan uppercase tracking-widest mb-6">Database</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="about.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Lore</a></li>
+                    <li><a href="training.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Skill Trees</a></li>
+                    <li><a href="coaches.html" class="interactive-el hover:text-nexus-cyan transition-colors">> Vanguard</a></li>
+                    <li><a href="schedule.html" class="interactive-el text-nexus-cyan">> Grid</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-heading text-sm text-nexus-orange uppercase tracking-widest mb-6">Hardware</h4>
+                <ul class="space-y-3 font-body text-sm text-nexus-gray">
+                    <li><a href="pricing.html" class="interactive-el hover:text-nexus-orange transition-colors">> Upgrades (Pricing)</a></li>
+                    <li><a href="calculator.html" class="interactive-el hover:text-nexus-orange transition-colors">> Bio-Scanners</a></li>
+                    <li><a href="contact.html" class="interactive-el hover:text-nexus-orange transition-colors">> Uplink</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading text-sm text-white uppercase tracking-widest mb-6">Coordinates</h4>
+                <address class="not-italic font-body text-sm text-nexus-gray space-y-2">
+                    <p>Level 5, Cyberspace Tower</p>
+                    <p>Gulshan Avenue</p>
+                    <p>Dhaka 1212, BD</p>
+                    <p class="mt-4 pt-4 border-t border-nexus-panel"><a href="tel:+8801711000000" class="interactive-el text-nexus-cyan hover:text-white transition-colors">> SYS_PING: +880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 border-t border-nexus-panel pt-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+            <p class="font-body text-xs text-nexus-gray uppercase tracking-widest">&copy; 2026 IRON-NEXUS BD. ALL RIGHTS RESERVED.</p>
+            <div class="font-body text-xs text-nexus-gray uppercase tracking-widest flex gap-4">
+                <span class="text-green-500"><i class="fa-solid fa-circle-check text-[8px] align-middle"></i> SECURE_CONNECTION</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-nexus-panel border-l-4 border-nexus-cyan px-6 py-4 transform translate-x-[150%] transition-transform duration-300 z-[200] shadow-neon-cyan flex items-center gap-4">
+        <i class="fa-solid fa-satellite-dish text-nexus-cyan text-xl"></i>
+        <div>
+            <p class="font-heading text-sm text-white uppercase tracking-widest">Data Uploaded</p>
+            <p class="font-body text-xs text-nexus-gray uppercase">HQ will contact you shortly.</p>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        const interactives = document.querySelectorAll('.interactive-el, a, button, input, select, textarea');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Bootloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 700);
+            }, 1500);
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
+        closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2'); nav.classList.remove('pt-4');
+            } else {
+                nav.classList.remove('py-2'); nav.classList.add('pt-4');
+            }
+        });
+
+        // Live Clock
+        setInterval(() => {
+            const dhakaTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' }).format(new Date());
+            document.getElementById('grid-clock').innerText = dhakaTime;
+        }, 1000);
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // --- MATRIX ENGINE (JS Schedule Logic) --- //
+        const scheduleData = [
+            // GULSHAN
+            { hub: 'gulshan', day: 'Monday', time: '06:30', title: 'HYPERTROPHY', faction: 'TANK', color: 'nexus-cyan', op: 'OP_TARIQ' },
+            { hub: 'gulshan', day: 'Monday', time: '18:00', title: 'METABOLIC PURGE', faction: 'STRIKER', color: 'nexus-orange', op: 'OP_ZAYAN' },
+            { hub: 'gulshan', day: 'Tuesday', time: '07:00', title: 'SYSTEM REBOOT', faction: 'MONK', color: 'white', op: 'DR_ARAFAT' },
+            { hub: 'gulshan', day: 'Tuesday', time: '19:30', title: 'KINETIC STRIKE', faction: 'STRIKER', color: 'nexus-orange', op: 'OP_SAMIRA' },
+            { hub: 'gulshan', day: 'Friday', time: '08:00', title: '1RM OVERRIDE', faction: 'TANK', color: 'nexus-cyan', op: 'OP_TARIQ' },
+            { hub: 'gulshan', day: 'Friday', time: '16:00', title: 'FASCIAL GLIDE', faction: 'MONK', color: 'white', op: 'DR_ARAFAT' },
+
+            // BANANI
+            { hub: 'banani', day: 'Monday', time: '07:00', title: 'METABOLIC PURGE', faction: 'STRIKER', color: 'nexus-orange', op: 'OP_ZAYAN' },
+            { hub: 'banani', day: 'Wednesday', time: '18:30', title: 'HYPERTROPHY', faction: 'TANK', color: 'nexus-cyan', op: 'OP_TARIQ' },
+            { hub: 'banani', day: 'Friday', time: '09:00', title: 'SYSTEM REBOOT', faction: 'MONK', color: 'white', op: 'DR_ARAFAT' },
+            { hub: 'banani', day: 'Saturday', time: '10:00', title: 'BOSS RAID (EVENT)', faction: 'STRIKER', color: 'nexus-orange', op: 'OP_SAMIRA' },
+
+            // DHANMONDI (Features Stealth Zone)
+            { hub: 'dhanmondi', day: 'Monday', time: '17:30', title: 'STEALTH: HYPERTROPHY', faction: 'STEALTH', color: 'nexus-orange', op: 'OP_SAMIRA', outline: true },
+            { hub: 'dhanmondi', day: 'Thursday', time: '06:30', title: 'METABOLIC PURGE', faction: 'STRIKER', color: 'nexus-orange', op: 'OP_ZAYAN' },
+            { hub: 'dhanmondi', day: 'Saturday', time: '08:00', title: 'STEALTH: KINETIC STRIKE', faction: 'STEALTH', color: 'nexus-orange', op: 'OP_SAMIRA', outline: true },
+            { hub: 'dhanmondi', day: 'Sunday', time: '19:00', title: 'FASCIAL GLIDE', faction: 'MONK', color: 'white', op: 'DR_ARAFAT' }
+        ];
+
+        let activeHub = 'gulshan';
+        let activeDay = 'Friday'; // Will be set by date
+
+        function setHub(hub) {
+            activeHub = hub;
+            document.querySelectorAll('.hub-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`hub-${hub}`).classList.add('active');
+            renderGrid();
+        }
+
+        function setDay(day) {
+            activeDay = day;
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`day-${day}`).classList.add('active');
+            document.getElementById('display-day').innerText = day;
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = "";
+
+            const filtered = scheduleData.filter(item => item.hub === activeHub && item.day === activeDay);
+
+            if(filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="border border-nexus-gray/20 border-dashed p-12 text-center text-nexus-gray font-heading uppercase tracking-widest text-sm bg-nexus-panel/50">
+                        > NO DEPLOYMENTS FOUND FOR THIS CYCLE.
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by time
+            filtered.sort((a,b) => a.time.localeCompare(b.time));
+
+            filtered.forEach((item, index) => {
+                const slots = Math.floor(Math.random() * 12);
+                let slotUI = "";
+                let bgClass = "bg-nexus-panel";
+                
+                if (slots === 0) {
+                    slotUI = `<span class="bg-nexus-gray text-nexus-bg px-3 py-1 font-bold">MAX_LOAD</span>`;
+                } else if (slots <= 3) {
+                    slotUI = `<span class="border border-red-500 text-red-500 px-3 py-1 font-bold animate-pulse shadow-neon-red">CRITICAL: ${slots} SLOTS</span>`;
+                    bgClass = "bg-red-500/10 border-red-500/50";
+                } else {
+                    slotUI = `<span class="border border-${item.color} text-${item.color} px-3 py-1 font-bold">${slots} SLOTS</span>`;
+                }
+
+                // Handle outline style for stealth zone
+                const borderStyle = item.outline ? `border-2 border-dashed border-${item.color}` : `border-l-4 border-${item.color}`;
+                const iconColor = item.outline ? `text-transparent border border-${item.color}` : `bg-${item.color}`;
+
+                const row = `
+                    <div class="matrix-row ${bgClass} ${borderStyle} clip-row p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 hover:bg-nexus-bg transition-colors group cursor-pointer" style="animation-delay: ${index * 0.1}s">
+                        <div class="flex items-center gap-6">
+                            <span class="font-heading text-3xl text-white w-20">${item.time}</span>
+                            <div>
+                                <h4 class="font-heading text-xl text-white mb-1 group-hover:text-${item.color} transition-colors">${item.title}</h4>
+                                <div class="flex items-center gap-3 font-body text-[10px] uppercase tracking-widest text-nexus-gray">
+                                    <span class="px-2 py-0.5 border border-nexus-gray/30">${item.faction}</span>
+                                    <span>// CMD: ${item.op}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between w-full md:w-auto gap-6 border-t border-nexus-gray/20 pt-4 md:pt-0 md:border-none">
+                            <div class="font-heading text-xs uppercase tracking-widest">${slotUI}</div>
+                            <a href="#booking-form" class="interactive-el text-white hover:text-${item.color} transition-colors text-xl"><i class="fa-solid fa-fingerprint"></i></a>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += row;
+            });
+            
+            // Re-attach cursor events to new interactive elements
+            const newInteractives = container.querySelectorAll('.interactive-el, a');
+            newInteractives.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+            });
+        }
+
+        // Init Default State (Today's Date)
+        document.addEventListener('DOMContentLoaded', () => {
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const currentDay = days[new Date().getDay()]; // Will accurately get Friday
+            setDay(currentDay);
+            setHub('gulshan');
+            
+            // Auto scroll day tab into view on mobile
+            const activeTab = document.getElementById(`day-${currentDay}`);
+            if(activeTab) {
+                activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        });
+
+        // Form Submit
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loader = document.getElementById('form-loader');
+            const toast = document.getElementById('toast');
+            
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                this.reset();
+                toast.classList.remove('translate-x-[150%]');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-[150%]');
+                }, 4000);
+            }, 1500);
+        });
+
+    </script>
+</body>
+</html>
